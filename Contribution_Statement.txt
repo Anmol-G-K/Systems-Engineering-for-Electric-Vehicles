@@ -1,0 +1,70 @@
+CONTRIBUTION BY STUDENT(S)
+Team T11 - Kia Syros EV (X-Line ER, 51.4 kWh)
+23EEE361 Unit 1 - Team Workbook
+
+Distribution: EQUAL SPLIT - 6 work packages each, 50% / 50%.
+Every package has one owner; no section is assigned to both students.
+
+
+STUDENT 1: CB.EN.U4EEE23103  -  6 packages (50%)
+
+1. 1_Specs - Electrical (rows 5-19)
+   Sourced electrical specifications: 51.4 kWh / 48.83 kWh usable battery,
+   NMC pouch cells, 400 V pack, 126 kW / 255 N.m motor, 11 kW AC and
+   100 kW DC charging, CCS2.
+
+2. 1_Specs - Mechanical (rows 25-38)
+   Sourced mechanical specifications: 3-method kerb-weight derivation, GVW,
+   L x W x H, wheelbase, FWD, reduction ratio, 215/55 R17 tyres, Cd 0.34,
+   frontal area.
+
+3. 1b_ICE_vs_EV - Classification table
+   Built the ICE-versus-EV subsystem classification: common, modified,
+   removed and added parts, with Kia brochure and owner's-manual evidence.
+
+4. 2_Requirements - Rows 5-7
+   Wrote performance requirements R-PERF-01/02/03 with targets,
+   parent-to-child traceability and V-model level.
+
+5. 3_Dynamics - Input block
+   Fixed the vehicle-dynamics inputs and cited every assumption: test mass,
+   Cd*A, rolling resistance, efficiency chain, regeneration, auxiliary load,
+   grade.
+
+6. 4_Sizing - Checks 1-5
+   Ran sizing checks 1-5: motor power at top speed, motor rpm, 0-100 km/h
+   power, grade torque and maximum gradeability.
+
+
+STUDENT 2: CB.EN.U4EEE23139  -  6 packages (50%)
+
+1. 1_Specs - Performance, Safety & other
+   Sourced performance, safety and commercial specifications: 526 km MIDC
+   range, 92.8 Wh/km, 0-100 in 8.1 s, 180 km/h electronic limit, crash
+   rating, ADAS, battery warranty, ex-showroom price, plant.
+
+2. 1b_ICE_vs_EV - Quantitative table
+   Built the quantitative ICE-versus-EV comparison: kerb weight, peak power,
+   torque, 0-100, price and full rupee-per-km running-cost working.
+
+3. 2_Requirements - Rows 8-13
+   Wrote energy and charging requirements R-ENER-01/02 and R-CHG-01, plus
+   the three own requirements (safety, interface, regenerative braking),
+   with verification methods.
+
+4. 3_MIDC + 3_Dynamics - Results
+   Constructed the 1,180 s, 10.667 km MIDC simulation and computed
+   traction/braking energy, battery energy, Wh/km and predicted range.
+
+5. 4_Sizing - Checks 6-10 and interpretation
+   Ran sizing checks 6-10: base speed, speed ratio, battery energy, C-rate
+   and DC charge power; wrote the eight-line interpretation.
+
+6. All sheets - Verification
+   Audited every source and calculation, resolved PASS/CHECK statuses,
+   verified workbook consistency and prepared the final submission.
+
+
+TOTAL: 6 packages each / 6 packages each - 50% / 50%.
+The same distribution is recorded on the START sheet (rows 24-38) of
+23EEE361_Unit1_Team_Workbook_FILLED.xlsx.
