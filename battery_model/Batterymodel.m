@@ -10,6 +10,17 @@
 
 clear; clc; close all;
 
+% Generated files are kept together, away from the model source
+figRoot = 'fig';
+resRoot = 'results';
+folders = {figRoot, fullfile(figRoot,'pack'), fullfile(figRoot,'cell'), ...
+           fullfile(figRoot,'diagnostics'), resRoot};
+for iF = 1:numel(folders)
+    if ~exist(folders{iF},'dir')
+        mkdir(folders{iF});
+    end
+end
+
 %% 1. PARAMETERS (source in comments)
 % Car: Unit 2 workbook, sheet 0_From_Unit1 (copied from Unit 1)
 p.m        = 1600;        % kg, test mass (3_Dynamics C7)
@@ -468,36 +479,61 @@ range_km = usableEnergy_Wh/p.Whkm_unit1;
 fprintf('\nUsable energy %.1f Wh at %.2f Wh/km -> %.1f km\n', ...
         usableEnergy_Wh,p.Whkm_unit1,range_km);
 
-%% 14. FIGURES
-figure('Name','Syros EV - MIDC pack response','Color','w', ...
-       'Position',[40 40 1400 850]);
+%% 14. FIGURES - saved as PNG and FIG under fig/
+fig1 = figure('Name','Syros EV - MIDC pack response','Color','w', ...
+       'Position',[40 40 1400 900]);
 subplot(3,1,1);
-plot(t,Pdem/1000,'--',t,Pterminal/1000,'LineWidth',1.0); grid on;
-ylabel('Power (kW)'); title('MIDC requested vs delivered terminal power');
+plot(t,Pdem/1000,'--','LineWidth',1.2); hold on;
+plot(t,Pterminal/1000,'LineWidth',1.2); grid on; grid minor;
+ylabel('Power (kW)'); title('Requested vs delivered terminal power');
 legend('MIDC demand','Delivered','Location','best');
 subplot(3,1,2);
-plot(t,Vpack,'LineWidth',1.0); grid on;
+plot(t,Vpack,'LineWidth',1.3); grid on; grid minor;
 ylabel('Pack voltage (V)'); title('Pack terminal voltage on MIDC');
 subplot(3,1,3);
-plot(t,100*SOC,'LineWidth',1.0); hold on;
-yline(100*p.SOC_min,'--r','SOC min'); grid on;
+plot(t,100*SOC,'LineWidth',1.3); hold on;
+yline(100*p.SOC_min,'--r','SOC min'); grid on; grid minor;
 ylabel('SOC (%)'); xlabel('Time (s)'); title('State of charge over one MIDC');
+sgtitle('Kia Syros EV - pack response on MIDC');
+saveas(fig1,fullfile(figRoot,'pack','midc_pack_response.fig'));
+exportgraphics(fig1,fullfile(figRoot,'pack','midc_pack_response.png'), ...
+               'Resolution',200);
 
-figure('Name','Syros EV - cell states','Color','w', ...
-       'Position',[100 70 1250 800]);
+fig2 = figure('Name','Syros EV - cell states','Color','w', ...
+       'Position',[100 70 1250 850]);
 subplot(3,1,1);
-plot(t,Icell,'LineWidth',1.0); grid on;
+plot(t,Icell,'LineWidth',1.2); grid on; grid minor;
 ylabel('Cell current (A)'); title('Average cell current (2 parallel cells)');
 subplot(3,1,2);
-plot(t,Vcell,'LineWidth',1.0); hold on;
-yline(p.Vcell_min,'--r','Min'); yline(p.Vcell_max,'--g','Max'); grid on;
+plot(t,Vcell,'LineWidth',1.2); hold on;
+yline(p.Vcell_min,'--r','Min'); yline(p.Vcell_max,'--g','Max');
+grid on; grid minor;
 ylabel('Cell voltage (V)'); title('Cell terminal voltage');
 subplot(3,1,3);
-plot(t,Tcell,'LineWidth',1.0); hold on;
-yline(p.T_max_C,'--r','T max'); grid on;
-ylabel('Temperature (degC)'); xlabel('Time (s)'); title('Lumped cell temperature');
+plot(t,Tcell,'LineWidth',1.2); hold on;
+yline(p.T_max_C,'--r','T max'); grid on; grid minor;
+ylabel('Temperature (degC)'); xlabel('Time (s)');
+title('Lumped cell temperature');
+sgtitle('Kia Syros EV - cell states on MIDC');
+saveas(fig2,fullfile(figRoot,'cell','midc_cell_states.fig'));
+exportgraphics(fig2,fullfile(figRoot,'cell','midc_cell_states.png'), ...
+               'Resolution',200);
 
-%% 15. CSV EXPORT
+fig3 = figure('Name','Syros EV - model diagnostics','Color','w', ...
+       'Position',[130 90 1200 650]);
+subplot(2,1,1);
+plot(t,Perror,'LineWidth',1.1); grid on; grid minor;
+ylabel('Power error (W)'); title('Terminal power minus requested power');
+subplot(2,1,2);
+plot(t,Qgen_cell,'LineWidth',1.1); grid on; grid minor;
+ylabel('Heat per cell (W)'); xlabel('Time (s)');
+title('Ohmic and polarisation heat generation');
+sgtitle('Kia Syros EV - MIDC diagnostics');
+saveas(fig3,fullfile(figRoot,'diagnostics','midc_diagnostics.fig'));
+exportgraphics(fig3,fullfile(figRoot,'diagnostics','midc_diagnostics.png'), ...
+               'Resolution',200);
+
+%% 15. RESULTS EXPORT - CSV plus a formatted Excel workbook
 if p.saveCSV
     results = table( ...
         t,Pdem,Vpack,Ipack,Vcell,Icell,100*SOC,Tcell, ...
@@ -518,8 +554,24 @@ if p.saveCSV
         'DeratingTemperatureMargin_C','MaximumTemperatureMargin_C', ...
         'CurrentLimited','VoltageLimited','SOCLimited','ThermalLimited', ...
         'PowerInfeasible','PowerTrackingLimited','RequestedPowerZeroed'});
-    writetable(results,'EV_Battery_Pack_Simulation_Results.csv');
-    fprintf('\nCSV exported: EV_Battery_Pack_Simulation_Results.csv\n');
+
+    csvPath = fullfile(resRoot,'EV_Battery_Pack_Simulation_Results.csv');
+    xlsxPath = fullfile(resRoot,'EV_Battery_Pack_Simulation_Results.xlsx');
+    writetable(results,csvPath);
+    writetable(results,xlsxPath,'Sheet','MIDC');
+
+    summary = table( ...
+        p.Ns,p.Np,p.Ncells,Vnom,Qpack_Ah,Enom_Wh/1000, ...
+        p.Egross_kWh,p.Eusable_kWh,range_km,p.Whkm_unit1, ...
+        min(Vcell),max(Vcell),min(Tcell),max(Tcell), ...
+        EterminalNet_Wh,Eregen(end), ...
+        'VariableNames',{'Ns','Np','Cells','NominalV','PackAh', ...
+        'RebuiltKWh','PublishedGrossKWh','UsableKWh','RangeKm', ...
+        'MIDCWhKm','MinCellV','MaxCellV','MinTempC','MaxTempC', ...
+        'NetEnergyWh','RecoveredWh'});
+    writetable(summary,xlsxPath,'Sheet','Summary');
+
+    fprintf('\nResults:\n  %s\n  %s\n',csvPath,xlsxPath);
 end
 
 %% 16. MODEL LIMITATIONS
@@ -530,4 +582,4 @@ end
 % 4. Cell imbalance, ageing, wiring losses and BMS delays are omitted.
 % 5. Current and voltage limits here are model constraints, not a safety BMS.
 
-disp('MIDC simulation completed. Review the numerical diagnostics and warnings.');
+disp('MIDC simulation completed. Figures in fig/, results in results/.');
