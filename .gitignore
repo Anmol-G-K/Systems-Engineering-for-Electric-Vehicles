@@ -3,3 +3,40 @@
 
 # Temporary duplicate workbook
 _T11_new.xlsx
+
+# MATLAB / Simulink autosaves and backups
+*.asv
+*.m~
+*.slx~
+*.mdl~
+*.fig~
+*.bak
+
+# Simulink cache and generated code
+*.slxc
+slprj/
+codegen/
+*_ert_rtw/
+*_grt_rtw/
+*_rtw/
+build/
+
+# Compiled and generated binaries
+*.mex*
+*.p
+*.dll
+*.lib
+*.obj
+*.o
+*.exe
+
+# Generated data, figures and reports
+*.mat
+*.fig
+*.rpt
+*.log
+*.tmp
+
+# OS stray files
+Thumbs.db
+.DS_Store
