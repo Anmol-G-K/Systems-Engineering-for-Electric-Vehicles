@@ -40,3 +40,6 @@ build/
 # OS stray files
 Thumbs.db
 .DS_Store
+
+# Saved MATLAB figures in the model container are deliverables
+!battery_model/fig/**/*.fig
