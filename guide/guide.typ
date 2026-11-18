@@ -66,7 +66,7 @@
   #text(size: 11pt)[Workbooks 1 and 2 · T11 · Kia Syros EV]
   #v(0.3em)
   #text(size: 8.5pt, fill: luma(100))[
-    Version 1.1 · 18 Nov 2026 · Living guide · updated as new workbooks arrive
+    Version 1.2 · 18 Nov 2026 · Living guide · updated as new workbooks arrive
   ]
 ]
 
@@ -119,7 +119,7 @@
         [C-rate], [$ C = I \/ Q $],
         [Range], [$ R = E_"use" \/("Wh"\/"km") $],
         [0–100 bound], [$ t_"min" = 1/2 m v^2 \/(P_"peak" eta) $],
-        [Gradeability], [$ sin(theta) = (T G eta_T \/ r - mu m g) \/(m g) $],
+        [Gradeability], [$ sin(theta) = (T G eta_T \/ r - mu m g cos(theta)) \/(m g) $],
         [Charge power], [$ P_"avg" = E_"use" dot Delta "SoC" \/ t $],
         [Heat], [$ Q = I^2 R $],
         [Coulomb SoC], [$ "SoC"_k = "SoC"_(k-1) - I_"cell" Delta t \/(3600 Q_"cell") $],
@@ -134,7 +134,7 @@
 
 #v(0.5em)
 #note(title: "Units and symbols")[
-  Use SI units: metre, second, kg, watt, ampere, volt, joule. The workbooks report km/h and Wh/km. Convert before you calculate. $1 " kW for 1 s" = 1 \/ 3.6 " Wh"$. Symbols: $m$ test mass, $v$ speed, $rho$ air density, $C_d$ drag coefficient, $A$ frontal area, $mu$ rolling coefficient, $g$ gravity, $eta$ efficiency chain, $r$ wheel radius, $G$ gear ratio.
+  Use SI units: metre, second, kg, watt, ampere, volt, joule. The workbooks report km/h and Wh/km. Convert before you calculate. $1 " kW for 1 s" = 1 \/ 3.6 " Wh"$. The battery-power line is for driving. In regen, battery power is $P_"wheel" eta + P_"aux"$. Symbols: $m$ test mass, $v$ speed, $rho$ air density, $C_d$ drag coefficient, $A$ frontal area, $mu$ rolling coefficient, $g$ gravity, $eta$ efficiency chain, $r$ wheel radius, $G$ gear ratio.
 ]
 
 #pagebreak(weak: true)
@@ -214,7 +214,7 @@ An exam question gives some values. It asks for one missing value. The workbooks
 = Method for any question
 
 #step(1, "List the given values")[
-  Write each given value with its unit. Convert km/h to m/s. Convert kWh to Wh or J. Convert minutes to seconds.
+  Write each given value with its unit. Convert km/h to m/s for dynamics. Keep kWh with kW for charging power, so divide minutes by 60 for time in hours. Use seconds for 1 s drive-cycle steps.
 ]
 
 #step(2, "Name the missing value")[
@@ -363,6 +363,7 @@ This guide changes when a new workbook or model arrives. Add a new row below. Ke
     (
       [1.0], [18 Nov 2026], [Unit 1 and Unit 2 workbooks], [First guide: formula sheet, question method, simple and high fidelity examples],
       [1.1], [18 Nov 2026], [User review], [Removed workbook filling steps. Added question-solving method and question map. Fixed the second diagram],
+      [1.2], [18 Nov 2026], [Web check of equations], [Added cos(theta) in grade formula, regen note and minute-to-hour rule],
       [], [], [], [],
     ),
   ),
