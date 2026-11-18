@@ -1,0 +1,8 @@
+[project]
+name = "systems-engineering-for-ev"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "pybamm>=26.10.1.1",
+    "py7zr>=0.22",
+]
