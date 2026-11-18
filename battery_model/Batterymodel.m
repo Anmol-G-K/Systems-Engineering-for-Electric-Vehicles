@@ -3,10 +3,10 @@
 % Sources for every value are listed in section 1. The load profile is the
 % 1181 s modified Indian driving cycle taken from the Unit 2 workbook, not a
 % synthetic profile. Electrical and thermal limits come from the published
-% vehicle data and the EVE Energy 60 Ah NMC pouch-cell specification.
+% vehicle data and the LG Energy Solution E66A 64.6 Ah NMC pouch-cell data.
 %
 % Sign convention: I > 0 discharge, I < 0 charge; P > 0 discharge demand.
-% R0, R1 and C1 are initial estimates until the HPPC pulse fit is available.
+% R0 from Batemo measured DCIR; R1, C1 and OCV remain initial estimates.
 
 clear; clc; close all;
 
@@ -41,28 +41,31 @@ p.Eusable_kWh = 48.83;    % kWh, usable at 95% DoD (3_Dynamics C23)
 p.Whkm_unit1  = 105.90948;% Wh/km, Unit 1 MIDC result (3_Dynamics C45)
 p.Vpack_nom   = 400;      % V, 400 V class (Step 0 B11)
 
-% Cell: EVE Energy official pouch-cell specification (D23, NMC, 60 Ah)
-p.Vcell_nom = 3.65;       % V
-p.Qcell_Ah  = 60;         % Ah
-p.m_cell    = 0.885;      % kg
-p.Vcell_min = 2.8;        % V, NMC discharge cutoff (confirm from datasheet)
-p.Vcell_max = 4.2;        % V, NMC charge cutoff (confirm from datasheet)
-p.R0        = 0.0012;     % ohm, 1.2 mΩ AC resistance (EVE cell family)
-p.R1        = 0.0006;     % ohm, initial estimate pending HPPC fit
+% Cell: LG Energy Solution E66A NMC712 pouch, 64.6 Ah
+% Sources: https://www.batterydesign.net/lg-e66a/
+%          https://www.batemo.com/products/batemo-cell-explorer/lg-chem-e66a
+p.Vcell_nom = 3.657;      % V, mean voltage at C/10 (Batemo)
+p.Qcell_Ah  = 64.6;       % Ah nominal (Battery Design)
+p.m_cell    = 0.897;      % kg (Batemo measured)
+p.Vcell_min = 2.5;        % V discharge cutoff (Batemo)
+p.Vcell_max = 4.2;        % V charge cutoff (Batemo)
+p.R0        = 0.00137;    % ohm, DCIR at 50% SoC and 25 C (Batemo)
+p.R1        = 0.0007;     % ohm, initial estimate pending HPPC fit
 p.C1        = 1000;       % F,  initial estimate pending HPPC fit
 p.cp        = 950;        % J/(kg K), representative Li-ion value
 p.Rth       = 0.3;        % K/W, representative value with liquid cooling
 p.Cth       = p.m_cell*p.cp;       % J/K, lumped cell heat capacity
 p.dUdT      = 0;          % V/K, no entropic data available
 
-% Pack architecture rebuilt from that cell: Ns = 400/3.65 ~ 110, Np = 2
-p.Ns = 110;
+% Pack architecture: 400/3.657 = 109.4 -> 109S; 51.4 kWh/(109*3.657*64.6) -> 2P
+p.Ns = 109;
 p.Np = 2;
 p.Ncells = p.Ns*p.Np;
 
-% Current limits derived from published vehicle power (not cell datasheet)
-p.Icell_dis_max = 170;    % A/cell: 126 kW/(etaM*etaPC)/400 V/Np
-p.Icell_chg_max = 125;    % A/cell: 100 kW/400 V/Np
+% Measured cell limits: 121 A continuous, 297 A pulse, 167 A charge
+p.Icell_dis_cont = 121;   % A/cell continuous (Batemo)
+p.Icell_dis_max  = 297;   % A/cell pulse, instantaneous model limit
+p.Icell_chg_max  = 167;   % A/cell maximum charge
 
 % Operating window
 p.SOC0    = 0.90;
@@ -108,6 +111,10 @@ fprintf('Peak pack current         : %.1f A (%.1f A per cell)\n', ...
         Ipack_rated,Ipack_rated/p.Np);
 fprintf('DC charge current at 100 kW: %.1f A (%.1f A per cell)\n', ...
         p.Pdc_W/Vnom,p.Pdc_W/Vnom/p.Np);
+fprintf('Continuous cell / pack current : %.0f / %.0f A\n', ...
+        p.Icell_dis_cont,p.Np*p.Icell_dis_cont);
+fprintf('Continuous power at nominal V  : %.2f kW\n', ...
+        Vnom*p.Np*p.Icell_dis_cont/1000);
 
 %% 3. REPRESENTATIVE NMC OCV-SOC CURVE
 % Replace with the measured OCV curve when the HPPC data are fitted.
@@ -305,8 +312,6 @@ for k = 1:N
     Vbase = ocv-vp;
     IdisByVoltage = max(0,(Vbase-p.Vcell_min)/R0);
     IchgByVoltage = max(0,(p.Vcell_max-Vbase)/R0);
-    voltageLimited(k) = IdisByVoltage < IdisLim/p.Np || ...
-                        IchgByVoltage < IchgLim/p.Np;
     IdisLim = min(IdisLim,p.Np*IdisByVoltage);
     IchgLim = min(IchgLim,p.Np*IchgByVoltage);
 
@@ -346,6 +351,11 @@ for k = 1:N
     end
 
     I = min(max(Irequested,-IchgLim),IdisLim);
+    if I > 0 && I >= p.Np*IdisByVoltage - p.currentTol_A
+        voltageLimited(k) = true;
+    elseif I < 0 && I <= -p.Np*IchgByVoltage + p.currentTol_A
+        voltageLimited(k) = true;
+    end
     if abs(I-Irequested) > p.currentTol_A
         currentLimited(k) = true;
         powerTrackingLimited(k) = true;
