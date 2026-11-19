@@ -44,6 +44,9 @@ Thumbs.db
 # Saved MATLAB figures in the model container are deliverables
 !battery_model/fig/**/*.fig
 
+# Saved fault-diagnosis figures are deliverables
+!Class-stuff/figures/**/*.fig
+
 # Generated battery fault-diagnosis results (regenerate by running the script)
 Class-stuff/BatteryFaultAI_*.mat
 Class-stuff/BatteryFaultAI_*.csv

@@ -9,19 +9,22 @@
 %      Cell current, voltage and temperature from our 109S2P LG E66a pack
 %      model on the Unit 2 MIDC cycle (1 s samples).
 %
+% DATA IMPROVEMENTS IN THIS VERSION
+%   - Measurement noise is estimated from the HPPC rest segment and applied
+%     to the model-derived MIDC voltage channel.
+%   - Ohmic and recovery features are taken from the measured current steps.
+%   - Windows are drawn inside 200 s blocks and split by block, so windows
+%     from different blocks never share raw samples.
+%   - Group, source, injection onset and severity are saved per episode.
+%
 % FAULT LABELS
 %   The repository contains NO measured fault episodes. Fault labels are
-%   created by physics-based perturbations of the real traces above: extra
-%   resistance, capacity/OCV loss, thermal rise, sensor bias and a bounded
-%   current/voltage transient. Labels describe the injected perturbation,
-%   not a diagnosed event in a real vehicle.
+%   created by physics-based perturbations of the real traces above. Labels
+%   describe the injected perturbation, not a measured event in a vehicle.
 %
 % DATA STATUS: REAL_BASELINE_PHYSICS_INJECTED_FAULTS
 %   This is a bridge dataset, not experimental validation. Accuracy on it
 %   does not establish real-world EV battery diagnostic performance.
-%   Windows are drawn with replacement from two short traces, so overlapping
-%   windows can occur on both sides of the split. Reported accuracy may
-%   therefore be optimistic.
 %
 % Six classes:
 %   Normal, CellImbalance, IncreasedResistance, ThermalAnomaly,
@@ -42,14 +45,16 @@ end
 
 cfg.nEpisodesPerClass = 100;
 cfg.windowSamples = 180;
+cfg.groupSamples = 200;                 % windows stay inside a 200 s block
 cfg.dt = 1.0;
 cfg.ambientC = 25;                      % 8_Pulse_Data row 3: 25 C chamber
 cfg.R0_measured_Ohm = 0.00121747;       % 8_Fit B15, fitted HPPC ohmic R
 cfg.R0_datasheet_Ohm = 0.00137;         % 5_Cell B20, E66a DCIR at 50% SoC
 cfg.ocvSlope_V_per_soc = 0.42;          % OCV proxy in battery_model/Batterymodel.m
 cfg.tempCoeff_V_per_C = -0.00035;       % temperature term in the pack model
-cfg.trainFraction = 0.70;
+cfg.testFraction = 0.30;
 cfg.makeFigures = true;
+cfg.figDir = fullfile(scriptDir,'figures');
 cfg.hppcFile = fullfile(scriptDir,'..','23EEE361_Unit2_Team_Workbook.xlsx');
 cfg.midcFile = fullfile(scriptDir,'..','battery_model','results', ...
     'EV_Battery_Pack_Simulation_Results.csv');
@@ -73,7 +78,8 @@ fprintf('Total episodes: %d\n',cfg.nEpisodesPerClass*nClasses);
 
 %% 2. Load the real traces
 
-sources = loadRealSources(cfg);
+[sources,noiseStd] = loadRealSources(cfg);
+cfg.measuredNoiseStd_V = noiseStd;
 
 for s = 1:numel(sources)
     fprintf('Source %d: %s, %d samples, %.1f-%.1f s, I %.2f to %.2f A, V %.4f to %.4f V\n', ...
@@ -81,26 +87,15 @@ for s = 1:numel(sources)
         min(sources{s}.I),max(sources{s}.I), ...
         min(sources{s}.V),max(sources{s}.V));
 end
+fprintf('Measured HPPC rest noise (high-pass): %.3f mV rms\n', ...
+    1000*cfg.measuredNoiseStd_V);
 
 %% 3. Build episodes from real windows with injected fault physics
 
 [X,Y,episodeID,rawEpisodes,provenance] = ...
     makeRealDataDataset(cfg,classNames,sources);
 
-featureNames = { ...
-    'VoltageSag_V', ...
-    'PersistentOffset_V', ...
-    'ResidualRMS_V', ...
-    'ApparentResistance_mOhm', ...
-    'VoltageSlope_mV_s', ...
-    'VoltageRange_V', ...
-    'CurrentRMS_A', ...
-    'CurrentPeakFactor', ...
-    'TemperatureMax_C', ...
-    'TemperatureRise_C', ...
-    'HeatProxy_W', ...
-    'CurrentStepCount'};
-
+featureNames = featureNamesLocal();
 assert(size(X,1)==numel(Y),'Feature and label counts differ.');
 assert(size(X,2)==numel(featureNames),'Feature-name count mismatch.');
 X(~isfinite(X)) = 0;
@@ -110,22 +105,18 @@ fprintf('Real window sources used: ');
 fprintf('%s ',string(unique(string(provenance.Source))));
 fprintf('\n');
 
-%% 4. Episode-level stratified train/test split
+%% 4. Group-aware train/test split
 
-% A whole 180 s window belongs to one side of the split. Windows are drawn
-% with replacement from the two real traces; overlapping windows can appear
-% in both the training and test sets.
-trainMask = false(size(Y));
-testMask = false(size(Y));
+% Windows in one 200 s block can overlap, but no window crosses a block.
+% Whole blocks go to one side of the split, preventing overlap leakage.
+groups = string(provenance.Group);
+uniqueGroups = unique(groups);
+uniqueGroups = uniqueGroups(randperm(numel(uniqueGroups)));
+nTestGroups = max(1,round(cfg.testFraction*numel(uniqueGroups)));
+testGroups = uniqueGroups(1:nTestGroups);
 
-for c = 1:nClasses
-    idx = find(Y==classNames{c});
-    idx = idx(randperm(numel(idx)));
-    nTrain = round(cfg.trainFraction*numel(idx));
-    nTrain = max(1,min(numel(idx)-1,nTrain));
-    trainMask(idx(1:nTrain)) = true;
-    testMask(idx(nTrain+1:end)) = true;
-end
+testMask = ismember(groups,testGroups);
+trainMask = ~testMask;
 
 XTrain = X(trainMask,:);
 YTrain = Y(trainMask);
@@ -138,6 +129,8 @@ sigma(~isfinite(sigma) | sigma<1e-10) = 1;
 XTrainZ = (XTrain-mu)./sigma;
 XTestZ = (XTest-mu)./sigma;
 
+fprintf('Train groups: %d, test groups: %d\n', ...
+    numel(uniqueGroups)-nTestGroups,nTestGroups);
 fprintf('Training episodes: %d\n',sum(trainMask));
 fprintf('Testing episodes: %d\n',sum(testMask));
 fprintf('Class order:\n');
@@ -248,6 +241,7 @@ results = table(string(modelNames(:)),100*accuracy,100*macroF1, ...
     'Classifier','Accuracy_percent','MacroF1_percent','WeightedF1_percent'});
 results.DataStatus = repmat("REAL_BASELINE_PHYSICS_INJECTED_FAULTS_NOT_VALIDATED", ...
     height(results),1);
+results.SplitProtocol = repmat("GROUP_CONTAINED_200S_NO_CROSS_OVERLAP",height(results),1);
 
 fprintf('\nHELD-OUT TEST RESULTS - REAL BASELINE, PHYSICS-INJECTED FAULTS\n');
 disp(results);
@@ -258,11 +252,16 @@ fprintf('Held-out accuracy: %.2f%%\n',100*accuracy(bestIdx));
 fprintf(['Fault labels are injected, not measured. These metrics do not ' ...
     'establish real-world EV battery diagnostic performance.\n']);
 
-%% 7. Figures
+%% 7. Figures (saved only, never displayed)
 
 if cfg.makeFigures
+    if ~exist(cfg.figDir,'dir')
+        mkdir(cfg.figDir);
+    end
 
-    figure('Name','Real-baseline classifier comparison','Color','w');
+    % 01 - classifier comparison
+    fig = figure('Name','Real-baseline classifier comparison','Color','w', ...
+        'Visible','off','Position',[40 40 900 520]);
     metricMatrix = [100*accuracy,100*macroF1,100*weightedF1];
     bar(metricMatrix,'grouped');
     grid on;
@@ -272,42 +271,22 @@ if cfg.makeFigures
     set(gca,'XTick',1:nModels,'XTickLabel',modelNames, ...
         'XTickLabelRotation',22);
     legend({'Accuracy','Macro-F1','Weighted F1'},'Location','best');
+    saveFigure(fig,'01_classifier_comparison',cfg);
 
-    % Explicit ordered confusion matrix; confusionchart can reorder labels.
-    figure('Name','Held-out confusion matrix','Color','w');
-    Cbest = confusions{bestIdx};
-    imagesc(Cbest);
-    axis square;
-    colorbar;
-    colormap parula;
-    set(gca,'XTick',1:nClasses,'XTickLabel',classNames, ...
-        'XTickLabelRotation',35,'YTick',1:nClasses, ...
-        'YTickLabel',classNames,'TickLabelInterpreter','none');
-    xlabel('Predicted class');
-    ylabel('Injected fault class');
-    title(sprintf('%s: held-out accuracy %.1f%% (real baseline)', ...
-        modelNames{bestIdx},100*accuracy(bestIdx)),'Interpreter','none');
-    set(gca,'FontSize',9);
-    maxCount = max(Cbest(:));
-    if maxCount==0, maxCount = 1; end
-    for rr = 1:nClasses
-        for cc = 1:nClasses
-            if Cbest(rr,cc)>0
-                if Cbest(rr,cc)>=0.55*maxCount
-                    txtColor = 'k';
-                else
-                    txtColor = 'w';
-                end
-                text(cc,rr,sprintf('%d',Cbest(rr,cc)), ...
-                    'HorizontalAlignment','center', ...
-                    'VerticalAlignment','middle','Color',txtColor, ...
-                    'FontWeight','bold','FontSize',10);
-            end
-        end
-    end
+    % 02 - confusion matrix, counts (explicit class order)
+    [fig,Cbest] = confusionFigure(confusions{bestIdx},classNames,false, ...
+        modelNames{bestIdx},accuracy(bestIdx));
+    saveFigure(fig,'02_confusion_counts',cfg);
 
-    featToPlot = [1 4 9 12];
-    figure('Name','Real-baseline feature distributions','Color','w');
+    % 03 - confusion matrix, row-normalised percentages
+    fig = confusionFigure(Cbest,classNames,true,modelNames{bestIdx}, ...
+        accuracy(bestIdx));
+    saveFigure(fig,'03_confusion_percent',cfg);
+
+    % 04 - held-out feature distributions
+    fig = figure('Name','Real-baseline feature distributions','Color','w', ...
+        'Visible','off','Position',[50 50 1050 760]);
+    featToPlot = [1 4 5 13];
     for k = 1:numel(featToPlot)
         subplot(2,2,k);
         hold on;
@@ -325,12 +304,17 @@ if cfg.makeFigures
         ylabel(featureNames{f},'Interpreter','none');
     end
     sgtitle('Held-out features: real traces + injected fault physics');
+    saveFigure(fig,'04_feature_distributions',cfg);
 
-    figure('Name','Representative real-trace fault signatures','Color','w');
-    tiledlayout(nClasses,2,'TileSpacing','compact','Padding','compact');
+    % 05 - representative signatures: measured + physical voltage, current,
+    % temperature. The old measured/temperature view is retained.
+    fig = figure('Name','Representative real-trace fault signatures','Color','w', ...
+        'Visible','off','Position',[60 60 1250 1450]);
+    tiledlayout(nClasses,3,'TileSpacing','compact','Padding','compact');
     for c = 1:nClasses
         idx = find(strcmp({rawEpisodes.className},classNames{c}),1,'first');
         ep = rawEpisodes(idx);
+
         nexttile;
         plot(ep.t,ep.cellVoltage,'b','LineWidth',1);
         hold on;
@@ -346,10 +330,20 @@ if cfg.makeFigures
         ylabel('Cell current (A)');
         title([classNames{c} ' - current'],'Interpreter','none');
         if c==nClasses, xlabel('Time (s)'); end
+
+        nexttile;
+        plot(ep.t,ep.cellTemp,'Color',[0.2 0.5 0.2],'LineWidth',1);
+        grid on;
+        ylabel('Temperature (degC)');
+        title([classNames{c} ' - temperature'],'Interpreter','none');
+        if c==nClasses, xlabel('Time (s)'); end
     end
     sgtitle('Real cell traces; fault physics injected where labelled');
+    saveFigure(fig,'05_fault_signatures',cfg);
 
-    figure('Name','Voltage residuals on real traces','Color','w');
+    % 06 - voltage residuals (old plot)
+    fig = figure('Name','Voltage residuals on real traces','Color','w', ...
+        'Visible','off','Position',[70 70 1000 1250]);
     tiledlayout(nClasses,1,'TileSpacing','compact','Padding','compact');
     for c = 1:nClasses
         idx = find(strcmp({rawEpisodes.className},classNames{c}),1,'first');
@@ -365,6 +359,93 @@ if cfg.makeFigures
         if c==nClasses, xlabel('Time (s)'); end
     end
     sgtitle('Voltage residuals relative to a robust real-trace baseline');
+    saveFigure(fig,'06_voltage_residuals',cfg);
+
+    % 07 - measured HPPC pulse with fit points
+    fig = figure('Name','Measured HPPC pulse','Color','w', ...
+        'Visible','off','Position',[80 80 1000 620]);
+    subplot(2,1,1);
+    plot(sources{1}.t,sources{1}.I,'LineWidth',1);
+    grid on;
+    xline(119.56,'--r','pulse on');
+    xline(149.551,'--r','pulse off');
+    ylabel('Current (A)');
+    title('Unit 2 sheet 8_Pulse_Data: measured CALB 58 Ah HPPC pulse');
+    subplot(2,1,2);
+    plot(sources{1}.t,sources{1}.V,'LineWidth',1);
+    grid on;
+    xline(119.56,'--r','pulse on');
+    xline(149.551,'--r','pulse off');
+    ylabel('Voltage (V)');
+    xlabel('Time (s)');
+    title(['R_0 = ' sprintf('%.3f',1000*cfg.R0_measured_Ohm) ...
+        ' mohm from the fitted step; rest noise = ' ...
+        sprintf('%.3f',1000*cfg.measuredNoiseStd_V) ' mV rms']);
+    saveFigure(fig,'07_measured_hppc_pulse',cfg);
+
+    % 08 - real MIDC pack-model trace
+    fig = figure('Name','MIDC pack-model cell trace','Color','w', ...
+        'Visible','off','Position',[90 90 1000 760]);
+    subplot(3,1,1);
+    plot(sources{2}.t,sources{2}.I,'LineWidth',0.8);
+    grid on;
+    ylabel('Cell current (A)');
+    title('Battery-model MIDC response used as the second real baseline');
+    subplot(3,1,2);
+    plot(sources{2}.t,sources{2}.V,'LineWidth',0.8);
+    grid on;
+    ylabel('Cell voltage (V)');
+    subplot(3,1,3);
+    plot(sources{2}.t,sources{2}.T,'LineWidth',0.8);
+    grid on;
+    ylabel('Temperature (degC)');
+    xlabel('Time (s)');
+    sgtitle('MIDC trace from battery_model/results (noise added from HPPC rest)');
+    saveFigure(fig,'08_midc_real_trace',cfg);
+
+    % 09 - per-class precision, recall and F1 for the best model
+    precision = zeros(nClasses,1);
+    recall = zeros(nClasses,1);
+    f1 = zeros(nClasses,1);
+    for c = 1:nClasses
+        tp = Cbest(c,c);
+        fp = sum(Cbest(:,c))-tp;
+        fn = sum(Cbest(c,:))-tp;
+        precision(c) = tp/max(tp+fp,eps);
+        recall(c) = tp/max(tp+fn,eps);
+        f1(c) = 2*precision(c)*recall(c)/max(precision(c)+recall(c),eps);
+    end
+    fig = figure('Name','Per-class metrics','Color','w', ...
+        'Visible','off','Position',[100 100 1000 520]);
+    bar(100*[precision,recall,f1],'grouped');
+    grid on;
+    ylim([0 100]);
+    ylabel('Score (%)');
+    set(gca,'XTick',1:nClasses,'XTickLabel',classNames,'XTickLabelRotation',25);
+    legend({'Precision','Recall','F1'},'Location','best');
+    title(sprintf('Per-class scores: %s (held-out)',modelNames{bestIdx}), ...
+        'Interpreter','none');
+    saveFigure(fig,'09_per_class_metrics',cfg);
+
+    % 10 - class-mean standardized feature map
+    classMeans = zeros(nClasses,numel(featureNames));
+    for c = 1:nClasses
+        ii = YTest==classNames{c};
+        classMeans(c,:) = mean(XTestZ(ii,:),1);
+    end
+    fig = figure('Name','Feature map by class','Color','w', ...
+        'Visible','off','Position',[110 110 1200 560]);
+    imagesc(classMeans);
+    colorbar;
+    colormap turbo;
+    set(gca,'XTick',1:numel(featureNames),'XTickLabel',featureNames, ...
+        'XTickLabelRotation',55,'YTick',1:nClasses,'YTickLabel',classNames, ...
+        'TickLabelInterpreter','none','FontSize',9);
+    xlabel('Feature (training-standardised)');
+    title('Held-out class means: which features separate the injected faults');
+    saveFigure(fig,'10_feature_map',cfg);
+
+    fprintf('Saved %d figures to %s\n',10,cfg.figDir);
 end
 
 %% 8. Save results
@@ -385,10 +466,15 @@ fprintf(['Reminder: baseline traces are real; fault labels are injected ' ...
 
 %% LOCAL FUNCTION 1: load the repository traces
 
-function sources = loadRealSources(cfg)
+function [sources,noiseStd] = loadRealSources(cfg)
     raw = readmatrix(cfg.hppcFile,'Sheet','8_Pulse_Data','NumHeaderLines',4);
     ok = isfinite(raw(:,1)) & isfinite(raw(:,2)) & isfinite(raw(:,3));
     raw = raw(ok,1:3);
+
+    % Rest segments carry no load. Their high-frequency voltage variation is
+    % a measured noise estimate, not a Gaussian assumption.
+    rest = raw(abs(raw(:,2))<0.1 & raw(:,1)<110,3);
+    noiseStd = std(diff(rest))/sqrt(2);
 
     hppc = struct( ...
         'name','HPPC_CALB58Ah_measured', ...
@@ -398,11 +484,14 @@ function sources = loadRealSources(cfg)
         'T',cfg.ambientC*ones(size(raw(:,1))));
 
     tbl = readtable(cfg.midcFile);
+    % The MIDC response is model-derived: add the noise measured in the HPPC
+    % rest segment so both sources have a measurement channel.
+    midcNoise = noiseStd*randn(numel(tbl.Time_s),1);
     midc = struct( ...
         'name','MIDC_E66a_pack_model_cell', ...
         't',tbl.Time_s, ...
         'I',tbl.CellCurrent_A, ...
-        'V',tbl.CellVoltage_V, ...
+        'V',tbl.CellVoltage_V+midcNoise, ...
         'T',tbl.CellTemperature_C);
 
     sources = {hppc,midc};
@@ -419,16 +508,39 @@ function [X,Y,episodeID,raw,prov] = makeRealDataDataset(cfg,classNames,sources)
     X = zeros(nTotal,numel(featureNamesLocal()));
     Y = cell(nTotal,1);
     episodeID = (1:nTotal)';
-    nRows = nTotal;
     raw = repmat(struct( ...
         'className','','t',[],'cellVoltage',[],'trueCellVoltage',[], ...
         'current',[],'cellTemp',[],'source','', ...
-        'sourceStart_s',0,'faultParams',struct()),nRows,1);
+        'sourceStart_s',0,'faultParams',struct()),nTotal,1);
 
-    src = cell(nRows,1);
-    start_s = zeros(nRows,1);
-    onset_s = zeros(nRows,1);
-    severity = nan(nRows,1);
+    src = cell(nTotal,1);
+    start_s = zeros(nTotal,1);
+    onset_s = zeros(nTotal,1);
+    severity = nan(nTotal,1);
+    groupOfRow = zeros(nTotal,1);
+
+    % Blocks with a load transition are the only useful sources: a flat
+    % rest block cannot show resistance or transient behaviour. Every window
+    % is drawn inside one block, so windows from different blocks never
+    % share raw samples.
+    activeBlocks = cell(numel(sources),1);
+    for s = 1:numel(sources)
+        srcInfo = sources{s};
+        nBlocks = floor(numel(srcInfo.t)/cfg.groupSamples);
+        if numel(srcInfo.t)-nBlocks*cfg.groupSamples >= nWin
+            nBlocks = nBlocks+1;
+        end
+        blocks = [];
+        for b = 1:nBlocks
+            lo = (b-1)*cfg.groupSamples+1;
+            hi = min(numel(srcInfo.t),b*cfg.groupSamples);
+            if hi-lo+1 < nWin, continue; end
+            if max(srcInfo.I(lo:hi))-min(srcInfo.I(lo:hi)) > 3
+                blocks(end+1) = b; %#ok<AGROW>
+            end
+        end
+        activeBlocks{s} = blocks;
+    end
 
     row = 0;
     for c = 1:nC
@@ -436,17 +548,20 @@ function [X,Y,episodeID,raw,prov] = makeRealDataDataset(cfg,classNames,sources)
             row = row + 1;
             srcIdx = mod(e-1,numel(sources))+1;
             source = sources{srcIdx};
-            maxStart = numel(source.t)-nWin+1;
+            blocks = activeBlocks{srcIdx};
+            groupIdx = blocks(mod(e-1,numel(blocks))+1);
+            blockStart = (groupIdx-1)*cfg.groupSamples+1;
+            blockEnd = min(numel(source.t),groupIdx*cfg.groupSamples);
+            maxStartLocal = blockEnd-blockStart-nWin+2;
 
-            % Keep windows with a load transition: an all-rest pulse window
-            % cannot show resistance or short-transient behaviour.
-            start = randi(maxStart);
+            % Prefer a window containing a load transition.
+            start = blockStart + randi(maxStartLocal) - 1;
             for tries = 1:20
                 idx = start:start+nWin-1;
                 if max(source.I(idx))-min(source.I(idx)) > 3
                     break;
                 end
-                start = randi(maxStart);
+                start = blockStart + randi(maxStartLocal) - 1;
             end
 
             base = struct( ...
@@ -465,17 +580,21 @@ function [X,Y,episodeID,raw,prov] = makeRealDataDataset(cfg,classNames,sources)
             start_s(row) = base.start_s;
             onset_s(row) = ep.faultParams.onset_s;
             severity(row) = ep.faultParams.severity;
+            groupOfRow(row) = groupIdx;
         end
     end
 
-    prov = table(string(src),start_s,onset_s,severity, ...
-        'VariableNames',{'Source','WindowStart_s','InjectionOnset_s','Severity'});
+    prov = table(string(src),start_s,onset_s,severity,groupOfRow, ...
+        'VariableNames',{'Source','WindowStart_s','InjectionOnset_s', ...
+        'Severity','GroupIndex'});
+    prov.Group = string(src) + "_g" + string(groupOfRow);
     prov.FaultClass = categorical(string(Y),classNames,classNames);
 end
 
 function names = featureNamesLocal()
     names = {'VoltageSag_V','PersistentOffset_V','ResidualRMS_V', ...
-        'ApparentResistance_mOhm','VoltageSlope_mV_s','VoltageRange_V', ...
+        'ApparentResistance_mOhm','StepSag_V','RecoveryRatio', ...
+        'RestNoiseStd_V','VoltageSlope_mV_s','VoltageRange_V', ...
         'CurrentRMS_A','CurrentPeakFactor','TemperatureMax_C', ...
         'TemperatureRise_C','HeatProxy_W','CurrentStepCount'};
 end
@@ -507,8 +626,8 @@ function ep = injectFaultOnRealTrace(base,faultName,cfg)
             Vmeas = Vmeas - drop;
 
         case 'IncreasedResistance'
-            % Extra series resistance on the real measured current.
-            p.severity = cfg.R0_measured_Ohm*(0.5+1.5*rand);
+            % Extra series resistance defined against the E66a datasheet DCIR.
+            p.severity = cfg.R0_datasheet_Ohm*(0.5+2.0*rand);
             extraV = I*p.severity.*ramp;
             Vphys = Vphys - extraV;
             Vmeas = Vmeas - extraV;
@@ -579,10 +698,30 @@ function f = extractRealFeatures(ep,cfg)
     valid = abs(dI)>1;
     if sum(valid)>=3
         r = 1000*median(abs(dV(valid)./dI(valid)));
+        stepSag = max(abs(dV(valid)));
     else
         r = 1000*cfg.R0_measured_Ohm;
+        stepSag = 0;
     end
     r = min(max(r,0),200);
+
+    % Ohmic drop versus relaxation after a current step (HPPC-style proxy).
+    onIdx = find(dI>1,1,'first');
+    offIdx = find(dI<-1,1,'first');
+    if ~isempty(onIdx) && ~isempty(offIdx)
+        drop = abs(V(onIdx+1)-V(onIdx));
+        rise = V(offIdx+1)-V(offIdx);
+        recovery = rise/max(drop,eps);
+    else
+        recovery = 0;
+    end
+
+    quiet = abs(dI)<0.05;
+    if sum(quiet)>3
+        noise = std(dV(quiet))/sqrt(2);
+    else
+        noise = 0;
+    end
 
     polyCoef = polyfit(t,V,1);
     currentRMS = sqrt(mean(I.^2));
@@ -592,6 +731,9 @@ function f = extractRealFeatures(ep,cfg)
         median(res); ...
         sqrt(mean(res.^2)); ...
         r; ...
+        stepSag; ...
+        recovery; ...
+        noise; ...
         1000*polyCoef(1); ...
         max(V)-min(V); ...
         currentRMS; ...
@@ -638,4 +780,62 @@ function [acc,macroF1,weightedF1,C] = ...
 
     macroF1 = mean(f1);
     weightedF1 = sum(f1.*support)/max(sum(support),1);
+end
+
+%% LOCAL FUNCTION 6: confusion matrix figure
+
+function [fig,Cplot] = confusionFigure(C,classNames,asPercent,modelName,acc)
+    Cplot = C;
+    if asPercent
+        rowSum = sum(C,2);
+        Cplot = 100*C./max(rowSum,1);
+    end
+
+    fig = figure('Name','Held-out confusion matrix','Color','w', ...
+        'Visible','off','Position',[120 120 900 760]);
+    imagesc(Cplot);
+    axis square;
+    colorbar;
+    colormap parula;
+    set(gca,'XTick',1:numel(classNames),'XTickLabel',classNames, ...
+        'XTickLabelRotation',35,'YTick',1:numel(classNames), ...
+        'YTickLabel',classNames,'TickLabelInterpreter','none');
+    xlabel('Predicted class');
+    ylabel('Injected fault class');
+    if asPercent
+        title(sprintf('%s: row-normalised confusion (%%)',modelName), ...
+            'Interpreter','none');
+        textFormat = '%.0f';
+    else
+        title(sprintf('%s: held-out accuracy %.1f%% (real baseline)', ...
+            modelName,100*acc),'Interpreter','none');
+        textFormat = '%d';
+    end
+    set(gca,'FontSize',9);
+    maxCount = max(Cplot(:));
+    if maxCount==0, maxCount = 1; end
+    for rr = 1:numel(classNames)
+        for cc = 1:numel(classNames)
+            if Cplot(rr,cc)>0
+                if Cplot(rr,cc)>=0.55*maxCount
+                    txtColor = 'k';
+                else
+                    txtColor = 'w';
+                end
+                text(cc,rr,sprintf(textFormat,Cplot(rr,cc)), ...
+                    'HorizontalAlignment','center', ...
+                    'VerticalAlignment','middle','Color',txtColor, ...
+                    'FontWeight','bold','FontSize',10);
+            end
+        end
+    end
+end
+
+%% LOCAL FUNCTION 7: save an invisible figure as PNG and FIG
+
+function saveFigure(fig,name,cfg)
+    base = fullfile(cfg.figDir,name);
+    exportgraphics(fig,[base '.png'],'Resolution',180);
+    saveas(fig,[base '.fig']);
+    close(fig);
 end
