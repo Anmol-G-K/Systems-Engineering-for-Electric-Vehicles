@@ -38,7 +38,7 @@ This is an exact fixed-step switched run, not an average-value approximation. It
 | Simulation mode | accelerator |
 | Saved model | still exact 10 kHz / 5 µs |
 
-It writes `twin_reduced_results.mat`, `twin_reduced_summary.csv` and `figures_reduced/` (vehicle, battery and drive summaries). This is a reduced switched run, not the final full-cycle result.
+It writes `twin_reduced_results.mat`, `twin_reduced_summary.csv` and `figures_reduced/` (vehicle, battery and drive summaries). The completed 30 s run is archived in `REDUCED_RUN.md`; its trace is numerically unstable and is not a valid vehicle result. Use a finer switching/step ratio or an average-value converter for the next reduced validation.
 
 ## Unit 3 parameters
 
