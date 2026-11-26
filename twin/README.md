@@ -16,7 +16,11 @@ It contains:
 - pack-equivalent battery, DC-link capacitor and current/voltage sensors;
 - MIDC reference, `MIDC_Test` Manual Switch, speed PI and torque limit;
 - distance integrator and display;
-- logged signals: `sw_vehicle`, `sw_battery`, `sw_speed` and `foc_log`.
+- lumped battery thermal model and Coulomb-counting SOC;
+- three white-background scopes: vehicle (4×1), battery (4×1), drive (4×1);
+- combined `twin_log` with speed, torque, voltage, current, SOC, temperature,
+  motor speed, DC power, distance and heat;
+- individual logs: `sw_vehicle`, `sw_battery`, `sw_speed`, `foc_log`.
 
 `high_fidelity_init.m` restores the workbook-derived parameters and the PWM workspace variables `fsw` and `Ts`.
 
@@ -62,7 +66,7 @@ Workbook-derived values remain: 1,600 kg test mass, Cd 0.34, A 2.56 m², μ 0.01
 | Motor speed | −17.9 to 0 rad/s through the opposite-direction gear |
 | FOC command | non-zero, converter conducting |
 
-Only the native example `Controller` scope is present. The main signals are logged to the MATLAB workspace; there are no separate vehicle/battery/drive scope blocks in this consolidated model.
+The three scopes are split into one magnitude per subplot with white block backgrounds, legends enabled and descriptive signal names. `plot_high_fidelity_results.m` writes the same signals as white-background PNGs with a distinct color per subplot.
 
 ## Removed files
 
