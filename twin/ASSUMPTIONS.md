@@ -26,24 +26,39 @@
 
 This is an exact fixed-step switched run, not an average-value approximation. It is computationally large; the full run may take a long wall-clock time.
 
-## Assumed values
+## Reduced run
 
-Unit 3 `13_Losses` and `14_dq_Model` are WIP. These values are assumptions, not Unit 3 measurements:
+`run_reduced_midc.m` performs the first reduced validation segment:
 
-| Assumption | Value |
+| Setting | Value |
+|---|---|
+| MIDC segment | 0-30 s |
+| PWM switching frequency | 1,000 Hz |
+| Fixed step | 0.1 ms |
+| Simulation mode | accelerator |
+| Saved model | still exact 10 kHz / 5 µs |
+
+It writes `twin_reduced_results.mat`, `twin_reduced_summary.csv` and `figures_reduced/` (vehicle, battery and drive summaries). This is a reduced switched run, not the final full-cycle result.
+
+## Unit 3 parameters
+
+Unit 3 `13_Losses` and `14_dq_Model` are now integrated. The PMSM values are a calibrated representative set, not OEM data; `14_dq_Model` records the calibration and sources:
+
+| Parameter | Value |
 |---|---:|
 | PMSM pole pairs | 4 |
-| PM flux linkage | 0.065 Wb |
-| PMSM Ld | 0.15 mH |
-| PMSM Lq | 0.25 mH |
-| PMSM Rs | 10 mΩ |
-| PMSM rotor inertia | 5 × 10⁻⁶ kg·m² |
+| PM flux linkage | 0.07206 Wb |
+| PMSM Ld | 81 µH |
+| PMSM Lq | 181 µH |
+| PMSM Rs | 20 mΩ |
+| Motor peak phase current | 502.39 A |
+| PMSM rotor inertia | 5 × 10⁻⁶ kg·m² (retained assumption) |
 | Inverter switching frequency | 10 kHz |
-| DC-link capacitance | 1,000 µF |
-| Battery cooling area | 2.0 m² |
-| Battery heat-transfer coefficient | 10 W/(m²·K) |
-| Pack initial SOC | 0.90 |
-| Inverter device | IGBT, `Vgt=1`, `Vgt_off=-1`, device type 3, detailed |
+| DC-link capacitance | 1,000 µF (retained assumption) |
+| Battery cooling area | 2.0 m² (retained assumption) |
+| Battery heat-transfer coefficient | 10 W/(m²·K) (retained assumption) |
+| Pack initial SOC | 0.90 (retained assumption) |
+| Inverter device | IGBT, `Vgt=1`, `Vgt_off=-1`, device type 3, detailed; Vce0 0.724 V, Rc 0.95 mΩ, Vd0 0.935 V, Rd 0.81 mΩ; Eon 17.5 mJ, Eoff 29 mJ, Erec 13 mJ at 450 A / 400 V |
 
 Workbook-derived values: test mass 1,600 kg, Cd 0.34, A 2.56 m², μ 0.01, wheel radius 0.33415 m, gear ratio 10, 126 kW / 255 N·m / 14,290 rpm, 109S2P, 129.2 Ah, 398.613 V nominal, 0.066352 Ω pack resistance, 1,040 J/(kg·K).
 

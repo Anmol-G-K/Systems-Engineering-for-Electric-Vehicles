@@ -10,7 +10,9 @@ end
 L = simOut.twin_log;
 t = L.time;
 Y = L.signals.values;
-figDir = fullfile(here,'figures_high_fidelity');
+if ~exist('figDir','var') || isempty(figDir)
+    figDir = fullfile(here,'figures_high_fidelity');
+end
 if ~exist(figDir,'dir'), mkdir(figDir); end
 
 colors = [0.00 0.45 0.74; 0.85 0.33 0.10; 0.47 0.67 0.19; ...

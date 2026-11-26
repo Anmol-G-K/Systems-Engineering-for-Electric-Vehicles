@@ -29,10 +29,11 @@ It contains:
 | Item | Value |
 |---|---|
 | Init callback | `run('.../high_fidelity_init.m')` |
-| Stop time | 0.2 s validation setting |
+| Stop time | `twin.cycle.stopTime_s` (1,180 s) |
 | Solver | `FixedStepAuto`, `FixedStep = Ts` |
 | PWM frequency | 10 kHz |
 | PWM sample time `Ts` | 5 µs |
+| Reduced validation | `run_reduced_midc.m`: 1 kHz, 0.1 ms, 0–30 s |
 | Converter | IGBT, `Vgt = 1`, `Vgt_off = -1`, device type 3, detailed |
 | Gear | ratio 10, opposite direction |
 
@@ -45,23 +46,25 @@ It contains:
 - `plot_high_fidelity_results.m` writes white-background PNGs with one color per subplot.
 - A ±0.5 m/s speed-error deadband prevents the PI from applying negative torque while the vehicle is stationary at the start of the MIDC cycle.
 
-## Assumed values
+## Unit 3 parameters
 
-Unit 3 `13_Losses` and `14_dq_Model` remain WIP. These values are assumptions to replace when those sheets are complete:
+Unit 3 `13_Losses` and `14_dq_Model` are now integrated. The PMSM values are a calibrated representative set, not OEM data; `14_dq_Model` records the calibration:
 
-| Assumption | Value |
-|---|---:|
-| PMSM pole pairs | 4 |
-| PM flux linkage | 0.065 Wb |
-| PMSM Ld | 0.15 mH |
-| PMSM Lq | 0.25 mH |
-| PMSM stator resistance Rs | 10 mΩ |
-| PMSM rotor inertia | 5 × 10⁻⁶ kg·m² |
-| Inverter switching frequency | 10 kHz |
-| DC-link capacitance | 1,000 µF |
-| Battery cooling area | 2.0 m² |
-| Battery heat-transfer coefficient | 10 W/(m²·K) |
-| Pack initial SOC | 0.90 |
+| Parameter | Value | Source |
+|---|---:|---|
+| PMSM pole pairs | 4 | Unit 3 `14_dq_Model` |
+| PM flux linkage | 0.07206 Wb | Unit 3 `14_dq_Model` |
+| PMSM Ld | 81 µH | Unit 3 `14_dq_Model` |
+| PMSM Lq | 181 µH | Unit 3 `14_dq_Model` |
+| PMSM stator resistance Rs | 20 mΩ | Unit 3 `14_dq_Model` |
+| Motor peak phase current | 502.39 A | Unit 3 `14_dq_Model` / `13_Losses` |
+| PMSM rotor inertia | 5 × 10⁻⁶ kg·m² | Assumption retained |
+| Inverter switching frequency | 10 kHz | Unit 3 `11_Inverter` |
+| DC-link capacitance | 1,000 µF | Assumption retained |
+| Battery cooling area | 2.0 m² | Assumption retained |
+| Battery heat-transfer coefficient | 10 W/(m²·K) | Assumption retained |
+| Pack initial SOC | 0.90 | Assumption retained |
+| Inverter device | IGBT; Vce0 0.724 V, Rc 0.95 mΩ, Vd0 0.935 V, Rd 0.81 mΩ; Eon 17.5 mJ, Eoff 29 mJ, Erec 13 mJ at 450 A / 400 V | Unit 3 `13_Losses` |
 
 Workbook-derived values remain: 1,600 kg test mass, Cd 0.34, A 2.56 m², μ 0.01, wheel radius 0.33415 m, gear ratio 10, 126 kW / 255 N·m / 14,290 rpm, 109S2P, 129.2 Ah, 398.613 V nominal, 0.066352 Ω pack resistance, 1,040 J/(kg·K) cell heat capacity.
 
