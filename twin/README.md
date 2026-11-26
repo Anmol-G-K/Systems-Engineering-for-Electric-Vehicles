@@ -36,6 +36,15 @@ It contains:
 | Converter | IGBT, `Vgt = 1`, `Vgt_off = -1`, device type 3, detailed |
 | Gear | ratio 10, opposite direction |
 
+## MIDC and scope behavior
+
+- `MIDC_Test` is a Manual Switch. Its default position selects the MIDC cycle.
+- `driveCycleSpeed` is zero from 0 to 12 s, so the MIDC reference will read exactly 0 when the 0.2 s validation run is used. Run past 12 s to see the first acceleration; the full cycle is 1,180 s.
+- The 0.2 s stop time is a validation limitation of the 5 µs fixed-step switched converter, not a MIDC value.
+- Scopes are 4x1 subplots, auto-open is disabled, legends are enabled, and block backgrounds are white.
+- `plot_high_fidelity_results.m` writes white-background PNGs with one color per subplot.
+- A ±0.5 m/s speed-error deadband prevents the PI from applying negative torque while the vehicle is stationary at the start of the MIDC cycle.
+
 ## Assumed values
 
 Unit 3 `13_Losses` and `14_dq_Model` remain WIP. These values are assumptions to replace when those sheets are complete:
