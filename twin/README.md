@@ -2,26 +2,39 @@
 
 ## Current model
 
-`SyrosEV_HighFidelity.slx` is the working high-fidelity model:
+`SyrosEV_HighFidelity.slx` is the only retained model.
+
+It contains:
 
 - native `Longitudinal Vehicle` road model;
 - native `Simple Gear` reduction;
-- native `PMSM (DQ0)` machine;
-- current-controlled d-q inverter stage (two controlled current sources);
-- pack-equivalent battery, DC-link capacitor, voltage/current sensors;
-- MIDC reference with a Manual Switch (`MIDC_Test`) to disable the cycle;
-- integrated distance display, scopes and logged signals;
-- `model_check` healthy after the last simulation.
+- native `PMSM`;
+- native `Field-Oriented Current Controller`;
+- native two-level PWM generator and gate-driver subsystem;
+- `Converter (Three-Phase)` with IGBT switching;
+- three-phase current sensor, Clarke transform and rotor-angle feedback;
+- pack-equivalent battery, DC-link capacitor and current/voltage sensors;
+- MIDC reference, `MIDC_Test` Manual Switch, speed PI and torque limit;
+- distance integrator and display;
+- logged signals: `sw_vehicle`, `sw_battery`, `sw_speed` and `foc_log`.
 
-`SyrosEV_DigitalTwin.slx` is the earlier reduced-order model retained for reference.
+`high_fidelity_init.m` restores the workbook-derived parameters and the PWM workspace variables `fsw` and `Ts`.
 
-## Pull status
+## Configuration
 
-Attempted `git pull --ff-only origin main`; the remote was already up to date.
+| Item | Value |
+|---|---|
+| Init callback | `run('.../high_fidelity_init.m')` |
+| Stop time | 0.2 s validation setting |
+| Solver | `FixedStepAuto`, `FixedStep = Ts` |
+| PWM frequency | 10 kHz |
+| PWM sample time `Ts` | 5 µs |
+| Converter | IGBT, `Vgt = 1`, `Vgt_off = -1`, device type 3, detailed |
+| Gear | ratio 10, opposite direction |
 
 ## Assumed values
 
-Unit 3 `13_Losses` and `14_dq_Model` are still WIP. The following values are assumed and must be replaced when those sheets are complete:
+Unit 3 `13_Losses` and `14_dq_Model` remain WIP. These values are assumptions to replace when those sheets are complete:
 
 | Assumption | Value |
 |---|---:|
@@ -39,41 +52,18 @@ Unit 3 `13_Losses` and `14_dq_Model` are still WIP. The following values are ass
 
 Workbook-derived values remain: 1,600 kg test mass, Cd 0.34, A 2.56 m², μ 0.01, wheel radius 0.33415 m, gear ratio 10, 126 kW / 255 N·m / 14,290 rpm, 109S2P, 129.2 Ah, 398.613 V nominal, 0.066352 Ω pack resistance, 1,040 J/(kg·K) cell heat capacity.
 
-## Working switched drive
+## Validation
 
-`SwitchedDrive.slx` is the validated IGBT/FOC drive. It is based on the native MathWorks two-level PWM controller and gate-driver path, not a hand-built comparator bank.
-
-- native `Field-Oriented Current Controller`
-- native two-level PWM generator and gate-driver subsystem
-- `Converter (Three-Phase)` with IGBT settings `Vgt = 1`, `Vgt_off = -1`, device type 3
-- native `PMSM`
-- pack-equivalent battery and DC-link capacitor
-- native `Simple Gear` and `Longitudinal Vehicle`
-
-The torque sign was corrected by setting the gear to opposite-direction output and using the positive iq reference. A 0.05 s validation produced forward vehicle motion: **+0.597 m/s** maximum, with motor speed changing over the cycle.
-
-The main `SyrosEV_HighFidelity.slx` remains the validated MIDC vehicle model using the PMSM d-q current-controlled inverter stage. The switched model is the higher-fidelity drive validation; MIDC speed control and the full 1,180 s cycle still need to be added to it.
-
-## Verified result of the committed model
-
-| Quantity | Result |
+| Check | Result |
 |---|---|
-| MIDC duration | 1,180 s |
-| Speed tracking RMSE | 0.281 m/s |
-| Distance covered | 10.668 km (reference 10.667 km) |
-| Pack voltage | 391.6–402.8 V |
-| Discharge current | 0–105.6 A; regen to −63.6 A |
-| SOC | 0.9000 → 0.8784 |
-| Pack temperature | 298.15–298.29 K |
+| Structural check | healthy |
+| Reference speed test | 5 m/s constant |
+| Vehicle speed | **+0.597 m/s forward** in 0.1 s |
+| Motor speed | −17.9 to 0 rad/s through the opposite-direction gear |
+| FOC command | non-zero, converter conducting |
 
-## Plots
+Only the native example `Controller` scope is present. The main signals are logged to the MATLAB workspace; there are no separate vehicle/battery/drive scope blocks in this consolidated model.
 
-`plot_high_fidelity_results.m` writes white-background, separate-subplot figures:
+## Removed files
 
-- `vehicle_tracking.png`
-- `battery_state.png`
-- `power_loss.png`
-- `distance.png`
-- `motor_drive.png`
-
-Scope legends use signal names such as `MIDC reference speed`, `Vehicle speed`, `Motor torque command`, `Pack voltage`, `Discharge current`, `SOC`, `Pack temperature`, `Motor speed`, `DC power`, `Pack heat` and `Distance`.
+The earlier reduced-order `SyrosEV_DigitalTwin.slx`, its init script, the duplicate `SwitchedDrive.slx`, recovery artifacts, stale figures and the old current-controlled-model plot script were removed. They remain available in git history.

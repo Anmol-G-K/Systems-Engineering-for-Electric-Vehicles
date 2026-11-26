@@ -51,7 +51,7 @@ twin.inverter.Irated_A = readmatrix(u3,'Sheet','11_Inverter','Range','B19:B19');
 
 % Variables required by the copied native PWM Generator block.
 fsw = 10000;
-Ts = 1/fsw;
+Ts = 5e-6;   % must be <= 1/(10*fsw) for the native PWM generator
 
 % MIDC
 twin.cycle.time_s = readmatrix(u1,'Sheet','3_MIDC','Range','A5:A1185');
