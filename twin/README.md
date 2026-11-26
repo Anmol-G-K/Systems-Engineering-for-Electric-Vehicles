@@ -39,9 +39,20 @@ Unit 3 `13_Losses` and `14_dq_Model` are still WIP. The following values are ass
 
 Workbook-derived values remain: 1,600 kg test mass, Cd 0.34, A 2.56 m², μ 0.01, wheel radius 0.33415 m, gear ratio 10, 126 kW / 255 N·m / 14,290 rpm, 109S2P, 129.2 Ah, 398.613 V nominal, 0.066352 Ω pack resistance, 1,040 J/(kg·K) cell heat capacity.
 
-## Converter status
+## Working switched drive
 
-The actual `Converter (Three-Phase)` block with IGBT switching and the native `Field-Oriented Current Controller` were probed. The FOC + six-pulse gate + converter + PMSM network compiles, but the probe did not produce shaft torque; the gate/PWM scaling and FOC configuration therefore need more work before replacing the current-controlled stage. The unvalidated probe is not committed as the vehicle model.
+`SwitchedDrive.slx` is the validated IGBT/FOC drive. It is based on the native MathWorks two-level PWM controller and gate-driver path, not a hand-built comparator bank.
+
+- native `Field-Oriented Current Controller`
+- native two-level PWM generator and gate-driver subsystem
+- `Converter (Three-Phase)` with IGBT settings `Vgt = 1`, `Vgt_off = -1`, device type 3
+- native `PMSM`
+- pack-equivalent battery and DC-link capacitor
+- native `Simple Gear` and `Longitudinal Vehicle`
+
+The torque sign was corrected by setting the gear to opposite-direction output and using the positive iq reference. A 0.05 s validation produced forward vehicle motion: **+0.597 m/s** maximum, with motor speed changing over the cycle.
+
+The main `SyrosEV_HighFidelity.slx` remains the validated MIDC vehicle model using the PMSM d-q current-controlled inverter stage. The switched model is the higher-fidelity drive validation; MIDC speed control and the full 1,180 s cycle still need to be added to it.
 
 ## Verified result of the committed model
 
