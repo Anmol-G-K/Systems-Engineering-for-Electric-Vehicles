@@ -26,7 +26,7 @@ for k=1:4
     title(labels{k});
 end
 xlabel('Time (s)');
-sgtitle('High-fidelity PMSM twin: vehicle and MIDC test');
+sgtitle('Kia Syros EV — MIDC vehicle');
 exportgraphics(fig,fullfile(figDir,'vehicle_tracking.png'),'Resolution',180);
 close(fig);
 
@@ -41,7 +41,7 @@ for k=1:4
     title(blabels{k});
 end
 xlabel('Time (s)');
-sgtitle('High-fidelity PMSM twin: battery state');
+sgtitle('Kia Syros EV — Battery');
 exportgraphics(fig,fullfile(figDir,'battery_state.png'),'Resolution',180);
 close(fig);
 
@@ -60,7 +60,7 @@ for k=1:4
     title(dlabels{k});
 end
 xlabel('Time (s)');
-sgtitle('High-fidelity PMSM twin: motor and power');
+sgtitle('Kia Syros EV — Motor and power');
 exportgraphics(fig,fullfile(figDir,'motor_drive.png'),'Resolution',180);
 close(fig);
 
