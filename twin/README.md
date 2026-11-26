@@ -16,7 +16,11 @@ It contains:
 - pack-equivalent battery, DC-link capacitor and current/voltage sensors;
 - MIDC reference, `MIDC_Test` Manual Switch, speed PI and torque limit;
 - distance integrator and display;
-- logged signals: `sw_vehicle`, `sw_battery`, `sw_speed` and `foc_log`.
+- lumped battery thermal model and Coulomb-counting SOC;
+- three white-background scopes: vehicle (4×1), battery (4×1), drive (4×1);
+- combined `twin_log` with speed, torque, voltage, current, SOC, temperature,
+  motor speed, DC power, distance and heat;
+- individual logs: `sw_vehicle`, `sw_battery`, `sw_speed`, `foc_log`.
 
 `high_fidelity_init.m` restores the workbook-derived parameters and the PWM workspace variables `fsw` and `Ts`.
 
@@ -31,6 +35,15 @@ It contains:
 | PWM sample time `Ts` | 5 µs |
 | Converter | IGBT, `Vgt = 1`, `Vgt_off = -1`, device type 3, detailed |
 | Gear | ratio 10, opposite direction |
+
+## MIDC and scope behavior
+
+- `MIDC_Test` is a Manual Switch. Its default position selects the MIDC cycle.
+- `driveCycleSpeed` is zero from 0 to 12 s, so the MIDC reference will read exactly 0 when the 0.2 s validation run is used. Run past 12 s to see the first acceleration; the full cycle is 1,180 s.
+- The 0.2 s stop time is a validation limitation of the 5 µs fixed-step switched converter, not a MIDC value.
+- Scopes are 4x1 subplots, auto-open is disabled, legends are enabled, and block backgrounds are white.
+- `plot_high_fidelity_results.m` writes white-background PNGs with one color per subplot.
+- A ±0.5 m/s speed-error deadband prevents the PI from applying negative torque while the vehicle is stationary at the start of the MIDC cycle.
 
 ## Assumed values
 
@@ -62,7 +75,7 @@ Workbook-derived values remain: 1,600 kg test mass, Cd 0.34, A 2.56 m², μ 0.01
 | Motor speed | −17.9 to 0 rad/s through the opposite-direction gear |
 | FOC command | non-zero, converter conducting |
 
-Only the native example `Controller` scope is present. The main signals are logged to the MATLAB workspace; there are no separate vehicle/battery/drive scope blocks in this consolidated model.
+The three scopes are split into one magnitude per subplot with white block backgrounds, legends enabled and descriptive signal names. `plot_high_fidelity_results.m` writes the same signals as white-background PNGs with a distinct color per subplot.
 
 ## Removed files
 
