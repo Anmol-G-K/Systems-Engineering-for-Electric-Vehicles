@@ -965,6 +965,32 @@
 ]
 
 // ============================================================
+// 19B · DIGITAL TWIN VALIDATION (EXCEL VS SIMULINK 0–24 s)
+// ============================================================
+#sl([Digital Twin Validation: Simulink vs Excel (0–24 s MIDC)])[
+  #sheettag[SIMULINK DIGITAL TWIN · `SyrosEV_HighFidelity.slx` vs `0_MIDC`]
+  #grid(
+    columns: (1.2fr, 0.8fr),
+    gutter: 1.0em,
+    align: center,
+    [
+      #card([1 s AVERAGED RESPONSE: EXCEL `0_MIDC` VS SIMULATION], [
+        #image("images/twin_midc_0_24s.png", width: 100%)
+      ], accent: navy, pad: 5pt)
+    ],
+    [
+      #card([WHAT THE 4 SUBPLOTS SHOW], [
+        #set text(size: 9.8pt)
+        - *Speed (`0–24 s`):* `0–11 s` idle; `11–15 s` ramp to `4.17 m/s` (`15 km/h`); twin tracks with slight PI overshoot (`~4.7 m/s` at `17 s`) and settles on cruise.
+        - *Pack Current:* Peaks at `~20.7 A` during accel; cruise draws `~15–16 A` in switched FOC/PMSM twin vs `~2 A` in Excel `0_MIDC`.
+        - *SOC:* `0.9000` → `0.8986` (Sim) vs `0.8999` (Excel) over `24 s`.
+        - *Pack Voltage:* Terminal voltage (`398.6` → `397.25 V`) exactly tracks $V_"oc" - I R_"pack"$ ($R_"pack" = #key[0.0664 Omega]$).
+      ], accent: teal)
+    ],
+  )
+]
+
+// ============================================================
 // 20 · SUMMARY
 // ============================================================
 #sl([Kia Syros EV X-Line ER — Complete Spec & Result Sheet])[
