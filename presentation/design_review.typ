@@ -970,12 +970,12 @@
 #sl([Digital Twin Validation: Simulink vs Excel (0–24 s MIDC)])[
   #sheettag[SIMULINK DIGITAL TWIN · `SyrosEV_HighFidelity.slx` vs `0_MIDC`]
   #grid(
-    columns: (1.2fr, 0.8fr),
+    columns: (1.05fr, 0.95fr),
     gutter: 1.0em,
     align: center,
     [
       #card([1 s AVERAGED RESPONSE: EXCEL `0_MIDC` VS SIMULATION], [
-        #image("images/twin_midc_0_24s.png", width: 100%)
+        #align(center)[#image("images/twin_midc_0_24s.png", height: 9.2cm)]
       ], accent: navy, pad: 5pt)
     ],
     [
