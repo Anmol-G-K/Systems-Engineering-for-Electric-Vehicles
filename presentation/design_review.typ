@@ -1,35 +1,34 @@
 // ============================================================
-// 23EEE361 · Team T11 · Design review
-// A Touying deck reviewing the Unit 1 and Unit 2 workbooks.
-// Compile from this directory: typst compile design_review.typ
+// 23EEE361 · Team T11 · Kia Syros EV X-Line ER (51.4 kWh)
+// Automotive Brochure Edition — Units 1, 2, and 3
+// Compile: typst compile design_review.typ
 // ============================================================
 
 #import "@preview/touying:0.7.3": *
 #import themes.metropolis: *
 #import "@preview/cetz:0.5.0"
-#import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 #import "@preview/lilaq:0.6.0" as lq
-#import "@preview/physica:0.9.5": dv
 
-// ---------- design tokens ----------
+// ---------- brochure palette (light cream + automotive slate/teal/amber) ----------
 #let ink    = rgb("#17212B")
-#let navy   = rgb("#1F3A5F")
-#let teal   = rgb("#0F6B6B")
+#let navy   = rgb("#1B365D")
+#let teal   = rgb("#0D7377")
 #let amber  = rgb("#D99A3D")
 #let paper  = rgb("#FAF8F3")
-#let muted  = rgb("#6B7280")
-#let rule   = rgb("#D9D2C3")
-#let bad    = rgb("#B24A3A")
-#let goodc  = rgb("#2E7D5B")
+#let cardbg = rgb("#FFFFFF")
+#let muted  = rgb("#5F6B7A")
+#let rule   = rgb("#E2DDD2")
+#let bad    = rgb("#B84A39")
+#let goodc  = rgb("#2A7B57")
 
 #show: metropolis-theme.with(
   aspect-ratio: "16-9",
   config-info(
-    title: [From specification to cell],
-    subtitle: [A design review of the Unit 1 and Unit 2 workbooks],
+    title: [Kia Syros EV — X-Line ER],
+    subtitle: [2026 Technical Brochure · 51.4 kWh · 126 kW],
     author: [Team T11 · CB.EN.U4EEE23103 · CB.EN.U4EEE23139],
     institution: [23EEE361 Systems Engineering for EV],
-    date: datetime(year: 2026, month: 11, day: 25),
+    date: datetime(year: 2026, month: 11, day: 27),
   ),
   config-colors(
     primary: teal,
@@ -41,1233 +40,1052 @@
     neutral-darkest: ink,
   ),
   header-right: none,
-  footer: [23EEE361 · T11 · Kia Syros EV · design review],
+  footer: [KIA SYROS EV X-LINE ER (51.4 kWh) · TEAM T11 · ENGINEERING BROCHURE],
 )
 
-// ---------- global typography ----------
-#set math.equation(numbering: "(1)")
-#show math.equation: set text(font: "New Computer Modern Math", size: 15pt)
-#show figure.caption: set text(size: 9pt, fill: muted)
+// ---------- clean sans-serif brochure typography ----------
+#set text(font: ("Segoe UI", "Arial"), size: 12.5pt, fill: ink)
+#set math.equation(numbering: none)
+#show math.equation: set text(font: "New Computer Modern Math", size: 12.5pt)
+#show math.equation.where(block: true): set block(above: 0.7em, below: 0.7em)
+#show figure.caption: set text(size: 8.5pt, fill: muted)
 #show figure.caption: set align(center)
 #show table.cell: set align(center)
 #show grid: set align(center)
-#show figure.where(kind: table): set figure.caption(position: top)
-#show figure: set block(breakable: false, above: 0.6em, below: 0.2em)
+#show figure.where(kind: table): set figure.caption(position: bottom)
+#show figure: set block(breakable: false, above: 0.35em, below: 0.15em)
 #show link: set text(fill: teal)
 #show list: it => align(center)[#block(width: auto, align(left, it))]
 
-// ---------- helpers ----------
-#let sl(title, body) = slide(title: block(width: 100%, align(center)[#title]), align: center + horizon)[
-  #set text(font: "New Computer Modern", size: 16.5pt, fill: ink)
-  #set par(leading: 0.58em, justify: false)
+// ---------- brochure components ----------
+#let sl(title, body) = slide(
+  title: block(width: 100%)[
+    #text(font: ("Segoe UI", "Arial"), size: 18pt, weight: "bold", fill: navy)[#title]
+  ],
+  align: center + horizon,
+)[
+  #set text(font: ("Segoe UI", "Arial"), size: 12.5pt, fill: ink)
+  #set par(leading: 0.62em, justify: false)
   #set align(center)
-  #set list(indent: 0pt, body-indent: 0.35em)
+  #set list(indent: 0pt, body-indent: 0.4em)
   #show list: set list(spacing: 0.62em)
   #body
 ]
 
-#let sltop(title, body) = slide(title: block(width: 100%, align(center)[#title]), align: center + horizon)[
-  #set text(font: "New Computer Modern", size: 12pt, fill: ink)
-  #set par(leading: 0.55em, justify: false)
+#let sltop(title, body) = slide(
+  title: block(width: 100%)[
+    #text(font: ("Segoe UI", "Arial"), size: 17pt, weight: "bold", fill: navy)[#title]
+  ],
+  align: center + horizon,
+)[
+  #set text(font: ("Segoe UI", "Arial"), size: 11pt, fill: ink)
+  #set par(leading: 0.48em, justify: false)
   #set align(center)
   #body
 ]
 
-#let src(body) = block(above: 0.7em, text(size: 9pt, fill: muted)[#body])
+#let pill(txt, bg: teal) = box(
+  fill: bg,
+  inset: (x: 8pt, y: 3pt),
+  radius: 10pt,
+)[#text(size: 8pt, weight: "bold", fill: white, tracking: 0.06em)[#txt]]
+
 #let sheettag(body) = block(
   width: 100%,
-  below: 0.85em,
-  text(size: 8pt, weight: "bold", fill: muted, font: "Arial", tracking: 0.06em)[#body]
+  below: 0.55em,
+  align(left)[#pill(body, bg: navy)]
 )
-#let trail(rows) = table(
-  columns: (1.15fr, 1.85fr, auto),
-  align: center,
-  stroke: none,
-  inset: (x: 4pt, y: 4.5pt),
-  table.hline(stroke: 0.8pt + ink),
-  table.header([*Quantity*], [*Substitution*], [*Result*]),
-  table.hline(stroke: 0.4pt + rule),
-  ..rows.flatten(),
-  table.hline(stroke: 0.8pt + ink),
-)
+
+#let card(title, body, accent: teal, pad: 8pt) = block(
+  width: 100%,
+  fill: cardbg,
+  stroke: (top: 2.5pt + accent, rest: 0.6pt + rule),
+  inset: pad,
+  radius: 4pt,
+)[
+  #if title != none [
+    #text(size: 8.5pt, weight: "bold", fill: accent, tracking: 0.05em)[#title]
+    #v(0.2em)
+  ]
+  #set align(left)
+  #body
+]
+
+#let kpi(val, label, sub, accent: teal) = block(
+  width: 100%,
+  fill: cardbg,
+  stroke: (top: 3pt + accent, rest: 0.6pt + rule),
+  inset: (x: 8pt, y: 7pt),
+  radius: 4pt,
+)[
+  #text(size: 14.5pt, weight: "bold", fill: navy)[#val] \
+  #text(size: 8pt, weight: "bold", fill: accent, tracking: 0.04em)[#label] \
+  #text(size: 7.5pt, fill: muted)[#sub]
+]
+
 #let key(body) = text(fill: teal, weight: "bold")[#body]
 #let warn(body) = text(fill: bad, weight: "bold")[#body]
 #let good(body) = text(fill: goodc, weight: "bold")[#body]
-#let cite(n) = super(text(size: 7.5pt, fill: teal)[[#n]])
+#let cite(n) = super(text(size: 7.5pt, fill: teal, weight: "bold")[#n])
 
-#let callout(title, body, accent: teal) = block(
-  width: 100%,
-  fill: accent.lighten(94%),
-  stroke: (left: 3pt + accent),
-  inset: (left: 10pt, right: 8pt, top: 6pt, bottom: 6pt),
-  radius: (right: 3pt),
-  above: 0.5em,
-  below: 0.3em,
+#let trail(rows) = block(
+  fill: cardbg,
+  stroke: 0.6pt + rule,
+  radius: 4pt,
+  inset: 8pt,
 )[
-  #text(size: 8pt, weight: "bold", fill: accent)[#title]
-  #v(0.12em)
-  #text(size: 11.5pt)[#body]
+  #table(
+    columns: (1.1fr, 1.95fr, auto),
+    align: center,
+    stroke: none,
+    fill: (x, y) => if y == 0 { navy.lighten(92%) } else if calc.odd(y) { paper.lighten(40%) } else { cardbg },
+    inset: (x: 6pt, y: 5.5pt),
+    table.header([*Parameter*], [*Formula & Substitution*], [*Result*]),
+    ..rows.flatten(),
+  )
 ]
 
-#let section-slide(num, title, blurb) = slide(
-  config: config-page(fill: navy, header: none, footer: none, margin: 2em),
+#let chapter-spread(num, title, subtitle, img: none) = slide(
+  config: config-page(fill: navy, header: none, footer: none, margin: 1.8em),
 )[
-  #align(center + horizon)[
-    #set text(font: "Arial", fill: paper)
-    #text(size: 11pt, weight: "bold", fill: amber)[UNIT #num]
-    #v(0.4em)
-    #text(size: 29pt, weight: "bold")[#title]
-    #v(0.5em)
-    #line(length: 28%, stroke: 2.5pt + amber)
-    #v(0.6em)
-    #block(width: 70%)[#text(size: 14pt, fill: paper.transparentize(18%))[#blurb]]
+  #set text(font: ("Segoe UI", "Arial"), fill: paper)
+  #if img != none [
+    #grid(
+      columns: (1.05fr, 0.95fr),
+      gutter: 1.4em,
+      align: left + horizon,
+      [
+        #pill([CHAPTER #num], bg: amber)
+        #v(0.6em)
+        #text(size: 28pt, weight: "bold", fill: white)[#title]
+        #v(0.4em)
+        #line(length: 35%, stroke: 2.5pt + amber)
+        #v(0.5em)
+        #text(size: 13pt, fill: paper.transparentize(15%))[#subtitle]
+      ],
+      [
+        #block(
+          fill: paper,
+          stroke: 1.5pt + amber,
+          inset: 5pt,
+          radius: 6pt,
+        )[#image(img, width: 100%)]
+      ],
+    )
+  ] else [
+    #align(center + horizon)[
+      #pill([CHAPTER #num], bg: amber)
+      #v(0.5em)
+      #text(size: 29pt, weight: "bold", fill: white)[#title]
+      #v(0.45em)
+      #line(length: 28%, stroke: 2.5pt + amber)
+      #v(0.55em)
+      #block(width: 72%)[#text(size: 13.5pt, fill: paper.transparentize(15%))[#subtitle]]
+    ]
   ]
 ]
 
 // ============================================================
-// 1 · TITLE
+// 1 · BROCHURE COVER
 // ============================================================
 #slide(config: config-page(header: none, footer: none, fill: paper))[
-  #set text(font: "New Computer Modern", size: 17pt, fill: ink)
-  #align(center + horizon)[
-    #text(size: 10pt, fill: teal, weight: "bold", font: "Arial")[23EEE361 · DESIGN REVIEW]
-    #v(0.5em)
-    #text(size: 31pt, weight: "bold", fill: navy)[From specification to cell]
-    #v(0.45em)
-    #text(size: 17pt, fill: muted)[A traceable review of two workbooks, one car, and every number in between.]
-    #v(0.8em)
-    #line(length: 35%, stroke: 2.5pt + amber)
-    #v(0.6em)
-    #text(size: 11pt)[*Team T11* · Kia Syros EV X-Line ER · 51.4 kWh]
-    #linebreak()
-    #text(size: 11pt, fill: muted)[25 November 2026 · 23EEE361 Systems Engineering for EV]
-    #v(0.9em)
-    #cetz.canvas(length: 1.05cm, {
-      import cetz.draw: *
-      circle((0,0), radius: 1.15, fill: teal.lighten(92%), stroke: teal + 1.3pt)
-      content((0,0), text(size: 10pt, fill: navy)[*51.4*\ kWh])
-      content((0,1.55), text(size: 7.5pt, fill: muted)[published])
-
-      line((1.25,0), (2.0,0), mark: (end: ">"), stroke: teal + 1.1pt)
-      circle((3.1,0), radius: 1.15, fill: amber.lighten(86%), stroke: amber + 1.3pt)
-      content((3.1,0), text(size: 10pt, fill: navy)[*105.9*\ Wh/km])
-      content((3.1,1.55), text(size: 7.5pt, fill: muted)[modelled])
-
-      line((4.35,0), (5.1,0), mark: (end: ">"), stroke: teal + 1.1pt)
-      circle((6.2,0), radius: 1.15, fill: navy.lighten(92%), stroke: navy + 1.3pt)
-      content((6.2,0), text(size: 10pt, fill: navy)[*461*\ km])
-      content((6.2,1.55), text(size: 7.5pt, fill: muted)[predicted])
-    })
-    #v(0.3em)
-    #text(size: 8.5pt, fill: muted)[The chain the deck traces]
-  ]
-]
-
-// ============================================================
-// 2 · OPENING STATEMENT
-// ============================================================
-#sl([One car, two workbooks, one chain of evidence])[
+  #set text(font: ("Segoe UI", "Arial"), fill: ink)
   #grid(
-    columns: (auto, auto),
-    gutter: 1.5em,
-    align: center,
-    [
-      - *Unit 1 asks:* can the car meet its published claims? \
-        #text(size: 14pt, fill: muted)[Specs → requirements → dynamics → sizing]
-      - *Unit 2 asks:* can its battery be rebuilt and verified? \
-        #text(size: 14pt, fill: muted)[Cell → pack → BMS → thermal → charging]
-      - *Why this car?* T11 allocation; the X-Line ER is the 51.4 kWh / 126 kW variant.
-      - *Why this method?* The brief asks for traceability, not a brochure summary.
-    ],
-    [
-      #callout([TRACEABILITY RULE], [
-        Every number is either *published*, *derived with a stated method*, or *flagged as an assumption*. No silent assumptions.
-      ])
-      #v(0.4em)
-      #block(fill: paper, stroke: 0.6pt + rule, inset: 10pt, radius: 2pt)[
-        #text(size: 9pt, fill: muted)[AT A GLANCE] \
-        #text(size: 12pt)[#key[46] spec values · #key[40] source cells] \
-        #text(size: 12pt)[#key[9] shall statements · #key[26] values copied to Unit 2]
-      ]
-    ],
-  )
-  #v(0.35em)
-  #align(center)[
-    #text(size: 13pt, fill: muted)[Specs] #text(fill: amber)[→] #text(size: 13pt, fill: muted)[Requirements] #text(fill: amber)[→] #text(size: 13pt, fill: muted)[Model] #text(fill: amber)[→] #text(size: 13pt, fill: muted)[Verdict]
-  ]
-  #v(0.2em)
-  #src([Primary data: the Unit 1 and Unit 2 team workbooks.])
-]
-
-// ============================================================
-// 3 · FIGURE 1 · WORKBOOK MAP
-// ============================================================
-#sl([The workbook map is a single data chain])[
-  #figure(
-    {
-      set text(size: 7.5pt)
-      fletcher.diagram(
-        cell-size: (3.4cm, 1.75cm),
-        node-stroke: 0.7pt,
-        node-corner-radius: 3pt,
-        node-inset: 3pt,
-        // Unit 1: left to right
-        node((0,0), [START], width: 3.0cm, height: 0.78cm, fill: teal.lighten(93%)),
-        node((1,0), [Specs], width: 3.0cm, height: 0.78cm, fill: teal.lighten(93%)),
-        node((2,0), [Requirements], width: 3.0cm, height: 0.78cm, fill: teal.lighten(93%)),
-        node((3,0), [Dynamics · MIDC], width: 3.0cm, height: 0.78cm, fill: amber.lighten(90%)),
-        node((4,0), [Sizing], width: 3.0cm, height: 0.78cm, fill: teal.lighten(93%)),
-        edge((0,0), (1,0), "->", stroke: teal + 0.8pt),
-        edge((1,0), (2,0), "->", stroke: teal + 0.8pt),
-        edge((2,0), (3,0), "->", stroke: teal + 0.8pt),
-        edge((3,0), (4,0), "->", stroke: teal + 0.8pt),
-        // Unit 2: right to left
-        node((5,1), [Step 0], width: 3.0cm, height: 0.78cm, fill: amber.lighten(90%)),
-        node((4,1), [Cell], width: 3.0cm, height: 0.78cm, fill: teal.lighten(93%)),
-        node((3,1), [Pack], width: 3.0cm, height: 0.78cm, fill: teal.lighten(93%)),
-        node((2,1), [Cycle · BMS], width: 3.0cm, height: 0.78cm, fill: amber.lighten(90%)),
-        node((1,1), [Pulse · Fit], width: 3.0cm, height: 0.78cm, fill: teal.lighten(93%)),
-        node((0,1), [Thermal · Charging], width: 3.0cm, height: 0.78cm, fill: teal.lighten(93%)),
-        edge((5,1), (4,1), "->", stroke: teal + 0.8pt),
-        edge((4,1), (3,1), "->", stroke: teal + 0.8pt),
-        edge((3,1), (2,1), "->", stroke: teal + 0.8pt),
-        edge((2,1), (1,1), "->", stroke: teal + 0.8pt),
-        edge((1,1), (0,1), "->", stroke: teal + 0.8pt),
-        // bridge
-        edge((4,0), (5,1), "->", [26 values], label-pos: 0.55, stroke: amber + 1pt),
-      )
-    },
-    caption: [Workbook map. Read Unit 1 left→right, then Unit 2 right→left. The Step-0 sheet copies 26 values; the pack-cycle sheet must reproduce Unit 1's 105.909 Wh/km within 1%. The hybrid and fuel-cell sheets are blank because the car is a BEV.],
-  ) <fig:map>
-  #v(0.4em)
-  #grid(
-    columns: (1fr, 1fr, 1fr),
-    gutter: 0.8em,
-    [
-      #block(fill: teal.lighten(94%), stroke: (left: 3pt + teal), inset: 8pt, radius: 2pt)[
-        #text(size: 8pt, weight: "bold", fill: teal)[UNIT 1] \
-        #text(size: 11pt)[Can the car meet its claims?]
-      ]
-    ],
-    [
-      #block(fill: amber.lighten(93%), stroke: (left: 3pt + amber), inset: 8pt, radius: 2pt)[
-        #text(size: 8pt, weight: "bold", fill: amber.darken(20%))[BRIDGE] \
-        #text(size: 11pt)[26 values + 1% consistency check]
-      ]
-    ],
-    [
-      #block(fill: navy.lighten(94%), stroke: (left: 3pt + navy), inset: 8pt, radius: 2pt)[
-        #text(size: 8pt, weight: "bold", fill: navy)[UNIT 2] \
-        #text(size: 11pt)[Can the battery be rebuilt and verified?]
-      ]
-    ],
-  )
-  #v(0.6em)
-  #align(center)[#text(size: 10pt, fill: muted)[Each box is a sheet; each arrow is a data dependency. The deck follows this order.]]
-  #v(0.4em)
-  #callout([WHY THIS ORDER?], [
-    Unit 1 fixes the vehicle-level numbers; Unit 2 reuses them instead of retyping. The 1% check links the two workbooks.
-  ])
-]
-
-
-// ============================================================
-// 4 · UNIT 1 SECTION
-// ============================================================
-#section-slide("01", [Can the car meet its claims?], [We started with what Kia publishes, then made every missing number explicit.])
-
-// ============================================================
-// 5 · 1_SPECS
-// ============================================================
-#sl([Published facts, explicit estimates])[
-  #sheettag[SPECIFICATION SHEET]
-  #grid(
-    columns: (auto, auto),
+    columns: (0.95fr, 1.05fr),
     gutter: 1.2em,
-    align: center,
+    align: left + horizon,
     [
-      #figure(
-        {
-          set text(size: 10.5pt)
-          table(
-            columns: (1.15fr, auto, 1.05fr),
-            align: center,
-            stroke: none,
-            inset: (x: 4pt, y: 3pt),
-            table.hline(stroke: 0.8pt + ink),
-            table.header([*Quantity*], [*Value*], [*Status*]),
-            table.hline(stroke: 0.4pt + rule),
-            [Gross energy], [51.4 kWh], [Published#cite(1)],
-            [Usable energy], [48.83 kWh], [Derived: 95% DoD],
-            [Pack voltage], [400 V], [Derived: sibling#cite(3)],
-            [Kerb weight], [1,500 kg], [Derived: 3 methods],
-            [Cd / A], [0.34 / 2.56 m²], [Review#cite(4) + 0.85 fill],
-            [Top speed], [180 km/h], [Sibling limiter#cite(3)],
-            table.hline(stroke: 0.8pt + ink),
-          )
-        },
-        caption: [Key inputs. The specification sheet holds 46 values and 40 source cells; derived values are tagged in the remarks column.],
-        kind: table,
+      #pill([2026 KIA SYROS EV · TECHNICAL BROCHURE], bg: navy)
+      #v(0.55em)
+      #text(size: 32pt, weight: "bold", fill: navy)[Kia Syros EV]
+      #linebreak()
+      #text(size: 20pt, weight: "bold", fill: teal)[X-Line ER · 51.4 kWh]
+      #v(0.3em)
+      #line(length: 42%, stroke: 2.5pt + amber)
+      #v(0.45em)
+      #text(size: 11.5pt, fill: muted)[400 V Front-Wheel-Drive Electric SUV · Complete Vehicle Specs, Engineering Derivations & Drive-Cycle Results]
+      #v(0.65em)
+      #grid(
+        columns: (1fr, 1fr),
+        gutter: 0.5em,
+        kpi([51.4 kWh], [BATTERY PACK], [48.83 kWh usable (95% DoD)], accent: teal),
+        kpi([126 kW / 255 N·m], [FRONT PMSM], [0–100 in 8.1 s · 180 km/h], accent: amber),
+        kpi([526 km], [ARAI MIDC], [Model: 105.9–107.7 Wh/km], accent: navy),
+        kpi([100 kW DC], [FAST CHARGE], [10–80% in 39 min · CCS2], accent: teal),
       )
+      #v(0.55em)
+      #text(size: 9pt, fill: muted)[Team T11 · CB.EN.U4EEE23103 · CB.EN.U4EEE23139 · 27 Nov 2026]
     ],
     [
-      #callout([WHY DERIVE?], [
-        Kia does not publish kerb mass, cell count, $C_d$, or a Syros EV top speed. We triangulated each one and kept the method in the cell.
-      ])
-      - *Usable energy:* 51.4 × 0.95; cross-checked by DC charge energy.
-      - *Kerb weight:* GVW ceiling + ICE delta + pack mass; mean of three.
-      - *Gear ratio:* $G = 10$ from the 180 km/h limiter; circular, flagged.
-      - *Sensitivity:* 1,725 kg changes margins, not verdicts.
-      #v(0.3em)
-      #text(size: 9pt, fill: muted)[46 values · 40 source cells · non-published inputs tagged `DERIVED ESTIMATE`.]
+      #block(
+        fill: cardbg,
+        stroke: 0.8pt + rule,
+        inset: 6pt,
+        radius: 6pt,
+      )[
+        #image("images/syros_hero.jpg", width: 100%)
+        #v(0.3em)
+        #align(center)[#text(size: 8.5pt, fill: muted)[*X-Line ER (2026)* · 3,995 × 1,805 × 1,670 mm · ₹19,99,900 ex-showroom · Anantapur, India]]
+      ]
     ],
   )
 ]
 
 // ============================================================
-// 6 · 1b_ICE_vs_EV
+// 2 · ARCHITECTURE SPREAD
 // ============================================================
-#sl([An ICE control makes the change legible])[
-  #sheettag[ICE COMPARISON SHEET]
+#sl([Inside the Kia Syros EV X-Line ER])[
+  #sheettag[VEHICLE ARCHITECTURE · CHASSIS & POWERTRAIN]
   #grid(
-    columns: (auto, auto),
-    gutter: 1.4em,
+    columns: (1.05fr, 0.95fr),
+    gutter: 1.1em,
     align: center,
     [
-      #text(size: 9pt, fill: muted)[SUBSYSTEM CLASSIFICATION · EXAMPLES] \
+      #block(
+        fill: cardbg,
+        stroke: 0.7pt + rule,
+        inset: 5pt,
+        radius: 6pt,
+      )[
+        #image("images/ev_chassis_cutaway.jpg", width: 100%)
+        #v(0.25em)
+        #grid(
+          columns: (1fr, 1fr, 1fr),
+          gutter: 0.4em,
+          kpi([3,995 mm], [LENGTH], [2,550 mm wheelbase], accent: navy),
+          kpi([197 mm], [CLEARANCE], [215/55 R17 · FWD], accent: teal),
+          kpi([1,500 kg], [KERB MASS], [GVW 1,980 kg], accent: amber),
+        )
+      ]
+    ],
+    [
+      #card([01 · VEHICLE & DYNAMICS (UNIT 1)], [
+        46 specs (Kia official + 3rd-party media), ICE-vs-EV comparison (`₹0.79` vs `₹6.09/km`), 1,180 s MIDC (`105.91 Wh/km`), 10 sizing checks.
+      ], accent: teal)
+      #v(0.45em)
+      #card([02 · 109S2P BATTERY & BMS (UNIT 2)], [
+        LG E66a (`64.6 Ah`), `109S2P` rebuild (`51.50 kWh`), `7 × LTC6813-1` BMS, CALB HPPC 1-RC fit (`66.35 mΩ`), `4.15 kW` DC heat, CBE→BLR trip.
+      ], accent: navy)
+      #v(0.45em)
+      #card([03 · INVERTER & IPMSM DRIVE (UNIT 3)], [
+        BorgWarner iDM146 / Infineon `750V/820A` IGBT, SPWM vs SVPWM, `98.26%` eff., calibrated IPMSM d-q, MTPA envelope, `16_MIDC` (`107.68 Wh/km`).
+      ], accent: amber)
+    ],
+  )
+]
+
+// ============================================================
+// 3 · CHAPTER 01
+// ============================================================
+#chapter-spread("01", [Built on Facts.\nSized by Physics.], [Kia official specifications, verified 3rd-party data, vehicle dynamics, 1,180 s MIDC simulation, and 10 sizing checks.], img: "images/syros_hero.jpg")
+
+// ============================================================
+// 4 · UNIT 1 SPECS & DERIVATIONS
+// ============================================================
+#sl([Specifications & Key Vehicle Derivations])[
+  #sheettag[UNIT 1 · SPECIFICATION SHEET (46 VALUES, 40 SOURCES)]
+  #grid(
+    columns: (1.15fr, 0.85fr),
+    gutter: 1.0em,
+    align: center,
+    [
+      #card(none, [
+        #set text(size: 9pt)
+        #table(
+          columns: (1.05fr, auto, 1.35fr),
+          align: center,
+          stroke: none,
+          fill: (x, y) => if y == 0 { navy.lighten(92%) } else if calc.odd(y) { paper.lighten(45%) } else { cardbg },
+          inset: (x: 4pt, y: 2.5pt),
+          table.header([*Parameter*], [*Value*], [*Source / Website*]),
+          [Gross capacity], [51.4 kWh], [Kia brochure (official)#cite(1)],
+          [Motor / torque], [126 kW / 255 N·m], [Kia brochure (official)#cite(1)],
+          [AC / DC / Time], [11 kW / 100 kW / 39 min], [Kia brochure & manual#cite(1)],
+          [GVW / Tyres], [1,980 kg / 215/55 R17], [Kia manual & brochure#cite(1)],
+          [MIDC range], [526 km], [Kia brochure (ARAI MIDC)#cite(1)],
+          [Chemistry / Layout], [NMC / 1 front PMSM / FWD], [Autocar India / CarWale#cite(5)],
+          [Ground clearance], [197 mm], [Autocar India#cite(5)],
+          [Drag coeff. $C_d$], [0.34], [Team-BHP review#cite(4)],
+          [0–100 km/h], [8.1 s], [The Hindu (Kia claim)#cite(5)],
+          [Pack V / Top speed], [400 V / 180 km/h], [Hyundai Creta EV (HT Auto)#cite(3)],
+          [Usable / Kerb / $A$], [48.83 kWh / 1,500 kg / 2.56 m²], [Derived (formulas right)],
+        )
+      ], accent: teal, pad: 5pt)
+    ],
+    [
+      #card([DERIVED PARAMETERS], [
+        #set text(size: 10.5pt)
+        - *Usable energy:* $51.4 times 0.95 = #key[48.83 kWh]$
+        - *Kerb mass (3-method mean):* \
+          $1980 - 390 = 1590$ kg (GVW−payload) \
+          $1260 + 250 = 1510$ kg (ICE + EV delta) \
+          $1260 + 321 - 180 = 1401$ kg (ICE + pack − PT) \
+          $m_"kerb" = (1590+1510+1401)/3 = #key[1,500 kg]$
+        - *Test mass:* $1500 + 100 = #key[1,600 kg]$
+        - *Frontal area:* $0.85 times 1.805 times 1.670 = #key[2.562 m²]$
+        - *Wheel radius:* $(17 times 25.4/2 + 215 times 0.55)/1000 = #key[0.33415 m]$
+        - *Max motor rpm ($G=10$):* $#key[14,290 rpm]$
+      ], accent: amber)
+    ],
+  )
+]
+
+// ============================================================
+// 5 · EV VS ICE COMPARISON
+// ============================================================
+#sl([Electric vs Petrol: Syros EV vs Syros 1.0 T-GDi])[
+  #sheettag[UNIT 1 · EV vs ICE (HTX (O) 1.0 T-GDi 7DCT)]
+  #grid(
+    columns: (1.05fr, 0.95fr),
+    gutter: 1.0em,
+    align: center,
+    [
+      #card(none, [
+        #set text(size: 9.8pt)
+        #table(
+          columns: (1.1fr, auto, auto, auto),
+          align: center,
+          stroke: none,
+          fill: (x, y) => if y == 0 { navy.lighten(92%) } else if calc.odd(y) { paper.lighten(45%) } else { cardbg },
+          inset: (x: 4pt, y: 3pt),
+          table.header([*Metric*], [*Syros EV*], [*Syros ICE*], [*Source*]),
+          [Kerb weight], [1,500 kg], [1,260 kg], [Derived / Autocar#cite(5)],
+          [Peak power], [126 kW], [88.3 kW], [Kia brochures#cite(1)],
+          [Peak torque], [255 N·m], [172 N·m], [Kia brochures#cite(1)],
+          [0–100 km/h], [8.1 s], [12.06 s], [The Hindu / Autocar#cite(5)],
+          [Ex-showroom], [₹19.999 L], [₹14.999 L], [Kia price list#cite(2)],
+          [Running cost], [#key[₹0.79/km]], [₹6.09/km], [Derived right],
+        )
+      ], accent: navy, pad: 6pt)
+    ],
+    [
+      #card([RUNNING COST WORKING], [
+        - *EV:* $(51.4" kWh" / 526" km") times ₹8.10/"kWh" = #key[₹0.79/km]$ (TNERC EV tariff).
+        - *ICE:* ₹101.50/L ÷ 16.67 km/L $= #warn[₹6.09/km]$ (7.7× higher).
+      ], accent: teal)
+      #v(0.4em)
+      #card([27 SUBSYSTEM CHANGES], [
+        #key[6 Common] (doors, wheels, suspension, EPS, wipers, mirrors) · #key[7 Modified] (body +16 L frunk, regen brakes, 10.2 L cooling, HVAC) · #warn[5 Removed] (998 cc engine, 45 L tank, 7DCT, ECU, fuel pump) · #key[9 Added] (PMSM, inverter, 51.4 kWh pack, OBC, CCS2, LDC, VCU, HV interlock, ADAS L2).
+      ], accent: amber)
+    ],
+  )
+]
+
+// ============================================================
+// 6 · DYNAMICS & MIDC
+// ============================================================
+#sl([Real-World Drive Cycle: 1,180 s MIDC Performance])[
+  #sheettag[UNIT 1 · VEHICLE DYNAMICS & MIDC (MoRTH / CMVR / TAP-115/116)]
+  #grid(
+    columns: (0.92fr, 1.08fr),
+    gutter: 1.0em,
+    align: center,
+    [
+      #card([TRACTION & RANGE EQUATIONS], [
+        #set text(size: 10.5pt)
+        $ F_"trac" = m a + 1/2 rho C_d A v^2 + mu m g cos theta + m g sin theta $
+        $ eta = eta_T eta_M eta_"PC" = 0.98 times 0.95 times 0.98 = #key[0.9124] $
+        $ P_"batt" = (F_"trac" v)/eta quad ("traction"), quad quad P_"batt" = F_"trac" v dot eta quad ("regen") $
+        $ e_"MIDC" = (1129.77" Wh")/(10.6674" km") = #key[105.91 Wh/km] $
+        $ R_"pred" = (48.83 times 1000)/105.9095 = #key[461.05 km] quad ("vs 526 km: " #warn[-12.35%]) $
+      ], accent: teal)
+      #v(0.35em)
       #grid(
         columns: (1fr, 1fr),
         gutter: 0.45em,
-        [
-          #block(width: 100%, height: 2.15cm, fill: teal.lighten(94%), stroke: (left: 3pt + teal), inset: 6pt, radius: 2pt)[*Common* #h(1fr) #key[6] \ #text(size: 9pt)[doors · wheels · suspension]]
-        ],
-        [
-          #block(width: 100%, height: 2.15cm, fill: amber.lighten(93%), stroke: (left: 3pt + amber), inset: 6pt, radius: 2pt)[*Modified* #h(1fr) #key[7] \ #text(size: 9pt)[body · safety · braking · HVAC]]
-        ],
-        [
-          #block(width: 100%, height: 2.15cm, fill: bad.lighten(94%), stroke: (left: 3pt + bad), inset: 6pt, radius: 2pt)[*Removed* #h(1fr) #key[5] \ #text(size: 9pt)[engine · fuel · DCT · ECU]]
-        ],
-        [
-          #block(width: 100%, height: 2.15cm, fill: navy.lighten(94%), stroke: (left: 3pt + navy), inset: 6pt, radius: 2pt)[*Added* #h(1fr) #key[9] \ #text(size: 9pt)[motor · inverter · pack · charger]]
-        ],
+        kpi([1,302.3 Wh], [TRACTION], [Braking: 326.2 Wh], accent: navy),
+        kpi([5 PASS · 1 CHECK], [REQUIREMENTS], [R-ENER-01: 461 vs 526 km], accent: amber),
       )
-      #callout([WHY AN ICE CONTROL?], [
-        It isolates what the electrification actually changes. The body, wheelbase and suspension are shared; the powertrain is not.
-      ])
-    ],
-    [
-      #figure(
-        {
-          set text(size: 10.5pt)
-          table(
-            columns: (1.1fr, auto, auto),
-            align: center,
-            stroke: none,
-            inset: (x: 4pt, y: 3pt),
-            table.hline(stroke: 0.8pt + ink),
-            table.header([*Metric*], [*Syros EV*], [*Syros ICE*]),
-            table.hline(stroke: 0.4pt + rule),
-            [Kerb weight], [1,500 kg], [1,260 kg],
-            [Peak power], [126 kW], [88.3 kW],
-            [Peak torque], [255 N·m], [172 N·m],
-            [0–100 km/h], [8.1 s], [12.06 s],
-            [Price], [₹19.99 L], [₹14.99 L],
-            [Running cost], [#key[₹0.79/km]], [₹6.09/km],
-            table.hline(stroke: 0.8pt + ink),
-          )
-        },
-        caption: [Quantitative comparison. The EV wins on torque, acceleration and running cost; the ICE wins on purchase price.],
-        kind: table,
-      )
-      #src([Sources: Kia brochures#cite(1) and price lists; Autocar India#cite(5); TNERC EV tariff as recorded in `1b`.])
-    ],
-  )
-  #v(0.4em)
-  #callout([WHY IT MATTERS], [
-    Same body, different powertrain: +240 kg and +37.7 kW, with the engine, fuel tank, DCT and engine ECU removed. The EV is a re-architected car, not a new platform.
-  ], accent: navy)
-]
-
-// ============================================================
-// 7 · 2_REQUIREMENTS + V-MODEL
-// ============================================================
-#sl([Every claim becomes a shall statement])[
-  #sheettag[REQUIREMENTS SHEET]
-  #grid(
-    columns: (auto, auto),
-    gutter: 1.2em,
-    align: center,
-    [
-      #grid(
-        columns: (1fr, 1fr, 1fr),
-        gutter: 0.35em,
-        [
-          #block(fill: teal.lighten(94%), stroke: (left: 2pt + teal), inset: 4pt, radius: 2pt)[#text(size: 7.5pt, weight: "bold", fill: teal)[R-PERF-01] \ #text(size: 8.5pt)[180 km/h] \ #text(size: 7.5pt, weight: "bold", fill: goodc)[PASS]]
-        ],
-        [
-          #block(fill: teal.lighten(94%), stroke: (left: 2pt + teal), inset: 4pt, radius: 2pt)[#text(size: 7.5pt, weight: "bold", fill: teal)[R-PERF-02] \ #text(size: 8.5pt)[0–100 ≤ 8.1 s] \ #text(size: 7.5pt, weight: "bold", fill: goodc)[PASS]]
-        ],
-        [
-          #block(fill: teal.lighten(94%), stroke: (left: 2pt + teal), inset: 4pt, radius: 2pt)[#text(size: 7.5pt, weight: "bold", fill: teal)[R-PERF-03] \ #text(size: 8.5pt)[8% grade] \ #text(size: 7.5pt, weight: "bold", fill: goodc)[PASS]]
-        ],
-        [
-          #block(fill: bad.lighten(94%), stroke: (left: 2pt + bad), inset: 4pt, radius: 2pt)[#text(size: 7.5pt, weight: "bold", fill: bad)[R-ENER-01] \ #text(size: 8.5pt)[≥ 526 km] \ #text(size: 7.5pt, weight: "bold", fill: bad)[CHECK]]
-        ],
-        [
-          #block(fill: teal.lighten(94%), stroke: (left: 2pt + teal), inset: 4pt, radius: 2pt)[#text(size: 7.5pt, weight: "bold", fill: teal)[R-ENER-02] \ #text(size: 8.5pt)[≤ 106 Wh/km] \ #text(size: 7.5pt, weight: "bold", fill: goodc)[PASS]]
-        ],
-        [
-          #block(fill: teal.lighten(94%), stroke: (left: 2pt + teal), inset: 4pt, radius: 2pt)[#text(size: 7.5pt, weight: "bold", fill: teal)[R-CHG-01] \ #text(size: 8.5pt)[≥ 100 kW DC] \ #text(size: 7.5pt, weight: "bold", fill: goodc)[PASS]]
-        ],
-        [
-          #block(fill: paper, stroke: 0.5pt + rule, inset: 4pt, radius: 2pt)[#text(size: 7.5pt, weight: "bold")[R-SAFE-01] \ #text(size: 8.5pt)[HV interlock] \ #text(size: 7.5pt, fill: muted)[verify]]
-        ],
-        [
-          #block(fill: paper, stroke: 0.5pt + rule, inset: 4pt, radius: 2pt)[#text(size: 7.5pt, weight: "bold")[R-INT-01] \ #text(size: 8.5pt)[Kia Connect] \ #text(size: 7.5pt, fill: muted)[verify]]
-        ],
-        [
-          #block(fill: paper, stroke: 0.5pt + rule, inset: 4pt, radius: 2pt)[#text(size: 7.5pt, weight: "bold")[R-FUN-01] \ #text(size: 8.5pt)[regen 0–3] \ #text(size: 7.5pt, fill: muted)[verify]]
-        ],
-      )
-      #v(0.35em)
-      #text(size: 10pt, fill: muted)[6 computed · #good[5 PASS] · #warn[1 CHECK] · 3 qualitative]
-      #v(0.25em)
-      #text(size: 8.5pt, fill: muted)[Qualitative requirements are verified by inspection or functional test, not calculation.]
-    ],
-    [
-      #figure(
-        cetz.canvas(length: 1.15cm, {
-          import cetz.draw: *
-          let bx(cx, cy, label, fill: paper, stroke: navy + 0.6pt) = {
-            rect((cx - 0.6, cy - 0.25), (cx + 0.6, cy + 0.25), radius: 0.06, fill: fill, stroke: stroke)
-            content((cx, cy), text(size: 7pt, label))
-          }
-          // V with a short flat bottom
-          line((1.0, 2.8), (2.4, 1.8), (3.8, 0.8), (5.1, 0.8), (6.3, 1.8), (7.7, 2.8), stroke: navy + 1.2pt)
-          bx(1.0, 2.8, [Stakeholder])
-          bx(2.4, 1.8, [System req.], fill: teal.lighten(90%), stroke: teal + 1.2pt)
-          bx(3.8, 0.8, [Subsystem])
-          bx(5.1, 0.8, [Unit test])
-          bx(6.3, 1.8, [System test])
-          bx(7.7, 2.8, [Acceptance])
-          // verification link
-          line((3.0, 1.8), (5.7, 1.8), mark: (end: ">"), stroke: teal + 0.6pt, dash: "dashed")
-          content((0.5, 3.35), text(size: 7pt, fill: muted)[decomposition])
-          content((7.0, 3.35), text(size: 7pt, fill: muted)[verification])
-        }),
-        caption: [V-model placement. The requirement sheet is the system-requirement vertex; Activities 3–4 close the verification loop.],
-      ) <fig:vmodel>
-      #callout([CHECK IS NOT FAILURE], [
-        R-ENER-01 disagrees by 12.3%. The claim is a certified MIDC result; our model is a cycle-averaged loss model. The gap is explainable, and it is the one open requirement.
-      ])
-      #src([Left branch: decomposition. Right branch: verification. The dashed arrow is the traceability link recorded in column G.])
-    ],
-  )
-  #v(0.35em)
-  #callout([WHY THE V-MODEL?], [
-    It forces every requirement to have a verification activity on the right branch. The three qualitative requirements are the ones we could not close by calculation.
-  ], accent: navy)
-]
-
-// ============================================================
-// 8 · 3_DYNAMICS + 3_MIDC
-// ============================================================
-#sl([One cycle, two checks])[
-  #sheettag[DYNAMICS + MIDC SHEETS]
-  #grid(
-    columns: (auto, auto),
-    gutter: 1.2em,
-    align: center,
-    [
-      #text(size: 13pt)[
-        $ P_"batt" = F_"trac" v / eta $ <eq:power>
-      ]
-      #text(size: 13pt)[
-        $ R = E_"use" / e_"MIDC" $ <eq:range>
-      ]
-      - 1,180 s · 10.667 km · 1 s steps.
-      - Traction #key[#box[1,302.3 Wh]], braking #key[#box[326.2 Wh]], net #key[#box[1,129.8 Wh]].
-      - #key[105.91 Wh/km] → #key[461 km] predicted.
-      - Claim: 526 km. Gap: #warn[−12.3%].
-      - The gap is expected: single $eta$, fixed $mu$, no thermal or motor-map effects.
     ],
     [
       #let midc = csv("data/midc.csv").slice(1)
       #let mt = midc.map(r => float(r.at(0)))
       #let mv = midc.map(r => float(r.at(1)))
       #let mp = midc.map(r => float(r.at(2)))
-      #figure(
-        {
-          set text(size: 9pt)
-          grid(
-            columns: 1,
-            gutter: 0.35em,
-            lq.diagram(
-              width: 100%, height: 3.9cm, cycle: (teal,),
-              xaxis: (ticks: (0, 200, 400, 600, 800, 1000, 1200), subticks: none),
-              yaxis: (ticks: (0, 30, 60, 90)),
-              xlabel: [time (s)], ylabel: [speed (km/h)],
-              lq.plot(mt, mv, color: teal, stroke: teal + 1pt),
-            ),
-            lq.diagram(
-              width: 100%, height: 3.9cm, cycle: (amber,),
-              xaxis: (ticks: (0, 200, 400, 600, 800, 1000, 1200), subticks: none),
-              yaxis: (ticks: (-30, -15, 0, 15, 30)),
-              xlabel: [time (s)], ylabel: [battery power (kW)],
-              lq.plot(mt, mp, color: amber, stroke: amber + 1pt),
-              lq.plot((0, 1200), (0, 0), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
-            ),
-          )
-        },
-        caption: [MIDC speed profile and battery power from the MIDC sheet. Positive power is discharge; negative power is regen.],
-      ) <fig:midc>
-    ],
-  )
-  #src([Cycle: MoRTH/CMVR/TAP-115/116 Issue 4, Tables II–III#cite(6). Values from the MIDC sheet.])
-]
-
-// ============================================================
-// 9 · 4_SIZING
-// ============================================================
-#sl([The motor has margin; the battery does not])[
-  #sheettag[SIZING SHEET]
-  #grid(
-    columns: (auto, auto),
-    gutter: 1.2em,
-    align: center,
-    [
-      #figure(
-        {
-          set text(size: 9pt)
-          lq.diagram(
-            width: 100%, height: 5.4cm, cycle: (teal,),
-            xaxis: (ticks: ((0, [Chk 1]), (1, [Chk 3]), (2, [Chk 4]), (3, [Chk 8]), (4, [Chk 10])), subticks: none),
-            yaxis: (ticks: (0, 1, 2, 3, 4, 5)),
-            ylabel: [fitted ÷ required],
-            lq.bar(range(5), (1.572, 1.508, 4.328, 0.877, 1.902), fill: (teal, teal, teal, bad, teal), width: 0.55),
-            lq.plot((-0.5, 4.5), (1, 1), mark: none, stroke: (paint: muted, thickness: 0.8pt, dash: "dashed")),
-          )
-        },
-        caption: [Sizing margin by check. A bar below 1.0 means the fitted component is smaller than the requirement. Chk 8 is the only short check.],
-      ) <fig:sizing>
-    ],
-    [
-      - *Top speed:* 80.2 kW required; 126 kW fitted → #key[1.57×].
-      - *0–100 km/h:* 83.5 kW required; 126 kW → #key[1.51×].
-      - *8% grade:* 577 N·m at the wheel; 2,499 N·m available → #key[4.33×]. The lecture target is mild.
-      - *526 km:* 55.7 kWh required; #warn[48.83 kWh fitted] → #warn[0.88×].
-      - *Interpretation:* the motor is sized by acceleration; the battery is sized by range.
-      #callout([THE RANGE CHECK], [
-        It is not a design failure. It is the gap between a cycle-averaged model and a certified MIDC claim — and it is the reason R-ENER-01 is CHECK.
-      ])
+      #card([MIDC SPEED & BATTERY POWER (EXCEL `3_MIDC`)], [
+        #set text(size: 8pt)
+        #lq.diagram(
+          width: 100%, height: 3.45cm, cycle: (teal,),
+          xaxis: (ticks: (0, 300, 600, 900, 1200), subticks: none),
+          yaxis: (ticks: (0, 30, 60, 90)),
+          xlabel: [time (s)], ylabel: [speed (km/h)],
+          lq.plot(mt, mv, color: teal, stroke: teal + 1pt),
+        )
+        #v(0.2em)
+        #lq.diagram(
+          width: 100%, height: 3.45cm, cycle: (amber,),
+          xaxis: (ticks: (0, 300, 600, 900, 1200), subticks: none),
+          yaxis: (ticks: (-30, -15, 0, 15, 30)),
+          xlabel: [time (s)], ylabel: [P_batt (kW)],
+          lq.plot(mt, mp, color: amber, stroke: amber + 1pt),
+          lq.plot((0, 1200), (0, 0), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
+        )
+      ], accent: navy, pad: 6pt)
     ],
   )
 ]
 
 // ============================================================
-// 10 · UNIT 2 SECTION
+// 7 · SIZING CHECKS
 // ============================================================
-#section-slide("02", [Can the battery be rebuilt and verified?], [From a representative cell to a 109S2P pack, a BMS, a thermal case, and a charging plan.])
-
-// ============================================================
-// 11 · 0_FROM_UNIT1 + 5_CELL
-// ============================================================
-#sl([A representative cell, declared])[
-  #sheettag[STEP-0 + CELL SHEETS]
+#sl([10-Point Powertrain & Battery Sizing Audit])[
+  #sheettag[UNIT 1 · COMPONENT SIZING (4_Sizing)]
   #grid(
-    columns: (1fr, 1fr),
-    gutter: 1.3em,
+    columns: (0.95fr, 1.05fr),
+    gutter: 1.0em,
     align: center,
     [
-      #figure(
-        {
-          set text(size: 11pt)
-          table(
-            columns: (1.2fr, auto),
-            align: center,
-            stroke: none,
-            inset: (x: 4pt, y: 3.2pt),
-            table.hline(stroke: 0.8pt + ink),
-            table.header([*Cell passport*], [*Value*]),
-            table.hline(stroke: 0.4pt + rule),
-            [Part number], [LG E66a],
-            [Chemistry / format], [NMC712 / graphite pouch],
-            [Nominal voltage], [3.657 V],
-            [Capacity], [64.6 Ah],
-            [Mass], [897 g],
-            [Continuous / charge], [121 A / 167 A],
-            [DCIR], [1.37 mΩ],
-            [Energy], [#key[236.2 Wh]],
-            [Gravimetric density], [#key[263 Wh/kg]],
-            [Volumetric density], [#key[555 Wh/L]],
-            [C-rate], [1.87C / 2.59C],
-            table.hline(stroke: 0.8pt + ink),
-          )
-        },
-        caption: [Representative cell data#cite(8). The E66a is documented and of the same capacity class; it is not Kia's actual cell.],
-        kind: table,
-      )
-      #v(0.4em)
-      #block(fill: paper, stroke: 0.5pt + rule, inset: 8pt, radius: 2pt)[
-        #text(size: 9pt, fill: muted)[DERIVED FROM THE DATASHEET] \
-        #text(size: 10.5pt)[$E = 3.657 × 64.6 = 236.2$ Wh · $236.2/0.897 = 263$ Wh/kg · $0.104 × 0.0117 × 0.350 = 0.426$ L]
-      ]
+      #card([SIZING MARGIN (FITTED ÷ REQUIRED)], [
+        #set text(size: 8.5pt)
+        #lq.diagram(
+          width: 100%, height: 4.8cm, cycle: (teal,),
+          xaxis: (ticks: ((0, [Chk 1\ Top spd]), (1, [Chk 3\ 0–100]), (2, [Chk 4\ 8% grade]), (3, [Chk 8\ 526 km]), (4, [Chk 10\ DC chg])), subticks: none),
+          yaxis: (ticks: (0, 1, 2, 3, 4, 5)),
+          ylabel: [fitted ÷ required],
+          lq.bar(range(5), (1.572, 1.508, 4.328, 0.877, 1.902), fill: (teal, teal, teal, bad, teal), width: 0.52),
+          lq.plot((-0.5, 4.5), (1, 1), mark: none, stroke: (paint: muted, thickness: 0.8pt, dash: "dashed")),
+        )
+      ], accent: navy, pad: 6pt)
     ],
     [
-      #callout([WHY E66A?], [
-        Kia does not publish its cell part number. A documented NMC pouch cell makes the rebuild reproducible and lets every parameter be sourced. The limitation is stated on the slide, not hidden.
-      ])
-      - *Step 0* copies 26 values once; no retyping.
-      - Consistency: Unit 2 MIDC Wh/km must match Unit 1 within #key[1%].
-      - *Why not the exact cell?* It is not public.
-      - *If the cell changes:* mass, DCIR, C-rate; the arithmetic does not.
+      #card([ALL 10 SIZING CALCULATIONS], [
+        #set text(size: 9.2pt)
+        #table(
+          columns: (0.85fr, 1.65fr, auto),
+          align: (left, left, right),
+          stroke: none,
+          fill: (x, y) => if y == 0 { navy.lighten(92%) } else if calc.odd(y) { paper.lighten(45%) } else { cardbg },
+          inset: (x: 4pt, y: 3.6pt),
+          table.header([*Check*], [*Formula / Result*], [*Margin*]),
+          [1 · Top speed], [$(1/2 rho C_d A v^2 + mu m g)v/eta = #key[80.15 kW]$], [#good[1.57×]],
+          [2 · Max rpm], [$14,288.9$ vs $14,290" rpm"$], [#good[1.00×]],
+          [3 · 0–100 (8.1 s)], [$1/2 m v^2 / (t eta) = #key[83.53 kW]$], [#good[1.51×]],
+          [4 · 8% grade], [$(m a + mu m g cos theta + m g sin theta) r = #key[577.5 N·m]$], [#good[4.33×]],
+          [5 · Max grade], [$sin theta = (T G eta_T/r - mu m g)/(m g)$], [#key[52.7%]],
+          [6–7 · Base spd], [$v_"base" = #key[60.65 km/h]$ · $x = v_"max"/v_"base"$], [#key[2.97]],
+          [8 · 526 km], [$105.91 times 526 / 1000 = #warn[55.71 kWh]$], [#warn[0.88×]],
+          [9 · Peak C-rate], [$(126 / (0.95 times 0.98)) / 48.83$], [#key[2.77 C]],
+          [10 · DC chg], [$48.83 times 0.70 / (39/60) = #key[52.59 kW]$], [#good[1.90×]],
+        )
+      ], accent: teal, pad: 6pt)
     ],
   )
 ]
 
 // ============================================================
-// 12 · 6_PACK
+// 8 · CHAPTER 02
 // ============================================================
-#sl([109S2P is the closest integer build])[
-  #sheettag[PACK SHEET]
+#chapter-spread("02", [51.4 kWh.\nRebuilt Cell by Cell.], [Representative LG E66a cell, 109S2P pack architecture, LTC6813 BMS, CALB HPPC 1-RC fit, thermal load, and fast-charging trip.], img: "images/ev_chassis_cutaway.jpg")
+
+// ============================================================
+// 9 · CELL & PACK
+// ============================================================
+#sl([Cell Passport (LG E66a) & 109S2P Pack Architecture])[
+  #sheettag[UNIT 2 · 5_Cell (BatteryDesign / Batemo) + 6_Pack]
   #grid(
-    columns: (1fr, 1fr),
-    gutter: 1.2em,
+    columns: (0.98fr, 1.02fr),
+    gutter: 1.0em,
     align: center,
     [
-      #text(size: 13pt)[
-        $ N_s = round(V_"pack" / V_"cell") = round(400 / 3.657) = 109 $ <eq:ns>
-      ]
-      #text(size: 13pt)[
-        $ N_p = round(E_"gross" / (N_s V_"cell" Q_"cell")) = 2 $ <eq:np>
-      ]
-      #figure(
-        cetz.canvas(length: 1.1cm, {
-          import cetz.draw: *
-          let cell(x, y) = {
-            rect((x, y), (x + 1.4, y + 0.5), radius: 0.06, fill: teal.lighten(93%), stroke: teal + 0.7pt)
-            content((x + 0.7, y + 0.25), text(size: 6pt)[cell])
-          }
-          // string 1
-          cell(0, 1.3)
-          cell(1.8, 1.3)
-          content((3.15, 1.55), text(size: 8pt)[…])
-          cell(3.7, 1.3)
-          line((1.4, 1.55), (1.8, 1.55), stroke: teal + 0.7pt)
-          line((3.2, 1.55), (3.7, 1.55), stroke: teal + 0.7pt)
-          // string 2
-          cell(0, 0.4)
-          cell(1.8, 0.4)
-          content((3.15, 0.65), text(size: 8pt)[…])
-          cell(3.7, 0.4)
-          line((1.4, 0.65), (1.8, 0.65), stroke: teal + 0.7pt)
-          line((3.2, 0.65), (3.7, 0.65), stroke: teal + 0.7pt)
-          // series dimension
-          line((0, -0.25), (5.1, -0.25), mark: (start: "|", end: "|"), stroke: muted + 0.6pt)
-          content((2.55, -0.55), text(size: 7pt)[109 series groups])
-          // parallel bracket
-          line((-0.35, 0.4), (-0.35, 1.8), mark: (start: "|", end: "|"), stroke: amber + 0.8pt)
-          content((-0.55, 1.1), anchor: "east", text(size: 7pt)[2P])
-          // terminals
-          line((0, 1.55), (-0.15, 1.55), stroke: navy + 1pt)
-          content((-0.2, 1.55), anchor: "east", text(size: 7pt)[+])
-          line((5.1, 1.55), (5.25, 1.55), stroke: navy + 1pt)
-          content((5.3, 1.55), anchor: "west", text(size: 7pt)[−])
-        }),
-        caption: [Pack topology: 2 parallel strings of 109 series groups = 218 cells. Schematic, not a CAD layout.],
-      ) <fig:pack>
+      #card([REPRESENTATIVE CELL: LG E66a (NMC712 POUCH)], [
+        #set text(size: 9.2pt)
+        #table(
+          columns: (1.15fr, auto),
+          align: center,
+          stroke: none,
+          fill: (x, y) => if y == 0 { navy.lighten(92%) } else if calc.odd(y) { paper.lighten(45%) } else { cardbg },
+          inset: (x: 4pt, y: 2.5pt),
+          table.header([*Parameter*], [*Value*]),
+          [Source (Kia unpublished)], [BatteryDesign.net / Batemo#cite(8)],
+          [Voltage (nom / max / min)], [3.657 V / 4.2 V / 2.5 V],
+          [Capacity / Mass], [64.6 Ah / 897 g],
+          [Size ($H times W times T$)], [350 × 104 × 11.7 mm (0.426 L)],
+          [Current (cont / pulse / chg)], [121 A / 297 A / 167 A],
+          [DCIR (50% SoC, 25 °C)], [1.37 mΩ],
+          [Energy / Density], [#key[236.2 Wh] · 263 Wh/kg · 555 Wh/L],
+        )
+      ], accent: teal, pad: 6pt)
     ],
     [
-      #figure(
-        {
-          set text(size: 10.5pt)
-          table(
-            columns: (1.1fr, auto),
-            align: center,
-            stroke: none,
-            inset: (x: 4pt, y: 2.5pt),
-            table.hline(stroke: 0.8pt + ink),
-            table.header([*Result*], [*Value*]),
-            table.hline(stroke: 0.4pt + rule),
-            [Cells], [218],
-            [Rebuilt energy], [#key[51.5008 kWh]],
-            [Difference vs 51.4], [#good[+0.196%]],
-            [Pack capacity], [129.2 Ah],
-            [Max / min voltage], [457.8 V / 272.5 V],
-            [Cell mass], [195.55 kg],
-            [Cell-to-pack], [60.9%],
-            [Pack density], [160.1 Wh/kg],
-            [Peak cell current], [169.2 A (2.62C)],
-            [DC cell current], [125.0 A (1.94C)],
-            table.hline(stroke: 0.8pt + ink),
-          )
-        },
-        caption: [Rebuild results from the pack sheet using the representative E66a cell#cite(8). The energy match is 0.2%; the module voltage is the open design issue.],
-        kind: table,
-      )
-      #callout([THE MODULE CONSTRAINT], [
-        One module of 109 series cells sits at #warn[398.6 V], above the 60 V service limit. A production pack would use 108S or 110S to keep modules serviceable.
-      ], accent: bad)
+      #card([109S2P PACK REBUILD DERIVATIONS], [
+        #set text(size: 10.5pt)
+        $ N_s = "round"(400 / 3.657) = #key[109], quad N_p = "round"(51400 / (109 times 3.657 times 64.6)) = #key[2] $
+        - *Total cells:* $109 times 2 = #key[218 cells]$ (`2P109S`)
+        - *Rebuilt energy:* $218 times 3.657 times 64.6 = #key[51.501 kWh]$ (#good[+0.196%] vs 51.4)
+        - *Pack voltage:* $V_"nom" = #key[398.61 V]$, $V_"max" = 457.8" V"$, $V_"min" = 272.5" V"$
+        - *Capacity / Mass:* #key[129.2 Ah] · Cells: `195.55 kg` (`60.9%` of 321 kg pack)
+        - *Peak motor:* `339.5 A` pack → #key[169.8 A/cell] (`2.63C`, `< 297 A` pulse)
+        - *100 kW DC charge:* `100000/400/2` $= #key[125.0 A/cell]$ (`1.94C < 167 A`)
+      ], accent: navy)
     ],
   )
 ]
 
 // ============================================================
-// 13 · 0_MIDC + 7_BMS
+// 10 · PACK MIDC & BMS
 // ============================================================
-#sl([The pack inherits the cycle])[
-  #sheettag[PACK-CYCLE + BMS SHEETS]
+#sl([Pack MIDC Response & BMS Sensing / Balancing])[
+  #sheettag[UNIT 2 · 0_MIDC + 7_BMS (Analog Devices LTC6813-1)]
   #grid(
-    columns: (0.92fr, 1.08fr),
-    gutter: 1.2em,
+    columns: (0.95fr, 1.05fr),
+    gutter: 1.0em,
     align: center,
     [
-      #text(size: 13pt)[
-        $ "SoC"_k = "SoC"_(k-1) - (I_"cell" Delta t) / (3600 Q_"cell") $ <eq:soc>
-      ]
-      - 1,181 samples; pack/cell current, Coulomb SoC, $I^2 R$ heat.
-      - Peak cell on MIDC: #key[27.2 A].
-      - Peak motor: #key[169.2 A] (pulse, < 297 A).
-      - #key[7] × LTC6813 AFEs (18 ch) for 109 series groups.
-      - #key[2] coolant sensors: inlet and outlet.
-      - CAN: SoC 100 ms; V/I 10 ms; limits 100 ms.
-      #callout([THE BRIDGE], [
-        If the pack-cycle sheet does not reproduce Unit 1's 105.9 Wh/km within 1%, the Unit 2 chain is invalid. That check is the reason the two workbooks form one chain of evidence.
-      ], accent: amber)
+      #card([COULOMB COUNTING & BMS HARDWARE], [
+        #set text(size: 10pt)
+        $ "SoC"_k = "SoC"_(k-1) - (I_"cell" Delta t)/(3600 Q_"cell") $
+        - *MIDC check:* reproduces #key[105.91 Wh/km]; peak $I_"cell" = #key[29.2 A]$ (`0.45C`); regen `-30.8 A`.
+        - *End SoC:* `0.900` → #key[0.8781] (`Δ = 0.0219`) → `36.59` cycles (#key[390.4 km] to 10%).
+        - *AFE ICs:* `ceil(109 / 18) =` #key[7] × `LTC6813-1`#cite(10) + 2 coolant sensors.
+        #v(0.15em)
+        - *Passive bleed (100 Ω, 2% ΔSoC):* \
+          $I_"bleed" = 3.657 / 100 = #key[36.6 mA]$ \
+          $Q_"bleed" = 0.02 times 64.6 times 2 = #key[2.584 Ah]$ \
+          $t_"bleed" = 2.584 / 0.03657 = #warn[70.7 h]$ → active balancing needed.
+      ], accent: teal)
     ],
     [
-      #figure(
-        cetz.canvas(length: 0.95cm, {
-          import cetz.draw: *
-          let box(x, y, w, h, label, fill: paper) = {
-            rect((x, y), (x + w, y + h), radius: 0.06, fill: fill, stroke: navy + 0.6pt)
-            content((x + w/2, y + h/2), text(size: 6.5pt, label))
-          }
-          box(0.0, 1.2, 2.2, 0.7, [109S2P cells], fill: teal.lighten(94%))
-          box(2.9, 1.2, 2.0, 0.7, [7 × AFE], fill: amber.lighten(92%))
-          box(5.6, 1.2, 2.2, 0.7, [BMS controller], fill: teal.lighten(94%))
-          box(8.5, 1.2, 2.0, 0.7, [VCU / CAN], fill: paper)
-          box(5.6, 0.0, 2.2, 0.55, [coolant sensors], fill: paper)
-          line((2.2, 1.55), (2.9, 1.55), mark: (end: ">"), stroke: teal + 0.8pt)
-          line((4.9, 1.55), (5.6, 1.55), mark: (end: ">"), stroke: teal + 0.8pt)
-          line((7.8, 1.55), (8.5, 1.55), mark: (end: ">"), stroke: teal + 0.8pt)
-          line((6.7, 0.55), (6.7, 1.2), mark: (end: ">"), stroke: amber + 0.8pt)
-          content((0.0, 2.2), anchor: "west", text(size: 6.5pt, fill: muted)[measurement])
-          content((5.6, 2.2), anchor: "west", text(size: 6.5pt, fill: muted)[protection & communication])
-        }),
-        caption: [BMS sensing and communication chain. The pack model and the BMS share the same 1 s MIDC cycle.],
-      ) <fig:bms>
-      #src([AFE choice: LTC6813, 18 channels per IC#cite(10). Two temperature sensors measure coolant inlet/outlet, not every cell.])
+      #let u2m = csv("data/midc_u2.csv").slice(1)
+      #let u2t = u2m.map(r => float(r.at(0)))
+      #let u2i = u2m.map(r => float(r.at(1)))
+      #let u2s = u2m.map(r => float(r.at(3)) * 100)
+      #card([PACK CURRENT & SOC ON MIDC (EXCEL `0_MIDC`)], [
+        #set text(size: 8pt)
+        #lq.diagram(
+          width: 100%, height: 3.45cm, cycle: (teal,),
+          xaxis: (ticks: (0, 300, 600, 900, 1200), subticks: none),
+          yaxis: (ticks: (-60, -30, 0, 30, 60)),
+          xlabel: [time (s)], ylabel: [I_pack (A)],
+          lq.plot(u2t, u2i, color: teal, stroke: teal + 1pt),
+          lq.plot((0, 1200), (0, 0), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
+        )
+        #v(0.2em)
+        #lq.diagram(
+          width: 100%, height: 3.45cm, cycle: (navy,),
+          xaxis: (ticks: (0, 300, 600, 900, 1200), subticks: none),
+          yaxis: (ticks: (87.5, 88.5, 89.5, 90.5)),
+          xlabel: [time (s)], ylabel: [SoC (%)],
+          lq.plot(u2t, u2s, color: navy, stroke: navy + 1.2pt),
+        )
+      ], accent: navy, pad: 6pt)
     ],
   )
 ]
 
 // ============================================================
-// 14 · 7_BMS BALANCING
+// 11 · 1-RC HPPC FIT
 // ============================================================
-#sl([Passive balancing does not close in one shift])[
-  #sheettag[BMS SHEET]
+#sl([1-RC Equivalent Circuit Identification (HPPC Pulse)])[
+  #sheettag[UNIT 2 · 8_Pulse_Data + 8_Fit (CALB 58 Ah NMC, Zenodo)]
   #grid(
-    columns: (auto, auto),
-    gutter: 1.2em,
+    columns: (0.95fr, 1.05fr),
+    gutter: 1.0em,
     align: center,
     [
-      #text(size: 13pt)[
-        $ I_"bleed" = V_"cell" / R_"bleed" = 3.657 / 100 = 36.6 " mA" $ <eq:bleed-i>
-      ]
-      #text(size: 13pt)[
-        $ Q_"bleed" = Delta "SoC" · Q_"cell" · N_p = 2.58 " Ah" $ <eq:bleed-q>
-      ]
-      #text(size: 13pt)[
-        $ t_"bleed" = Q_"bleed" / I_"bleed" = 70.7 " h" $ <eq:bleed-t>
-      ]
-      - 100 Ω bleed → #key[0.134 W] per resistor.
-      - A 2% SoC correction is not a serviceable task in one shift.
-      #callout([DESIGN CONSEQUENCE], [
-        If we keep 100 Ω passive balancing, then the pack needs 70.7 h to correct 2% imbalance. That is why the workbook recommends active balancing.
-      ], accent: bad)
-    ],
-    [
-      #figure(
-        {
-          set text(size: 9pt)
-          lq.diagram(
-            width: 100%, height: 5.2cm, cycle: (bad,),
-            xaxis: (ticks: ((0, [Passive 100 Ω]), (1, [One shift])), subticks: none),
-            yaxis: (lim: (0, 85), ticks: (0, 20, 40, 60, 80)),
-            ylabel: [time (h)],
-            lq.bar((0, 1), (70.7, 8.0), fill: (bad, teal), width: 0.5),
-          )
-        },
-        caption: [Balancing time for a 2% SoC correction. A single 8 h shift is not enough with 100 Ω passive bleed.],
-      ) <fig:balance>
-      #src([Design inputs: the BMS sheet, rows 17–22. The 8 h shift is a service assumption, not a workbook input.])
-    ],
-  )
-]
-
-// ============================================================
-// 15 · 8_PULSE_DATA + 8_FIT
-// ============================================================
-#sl([Fit the cell, not the datasheet])[
-  #sheettag[PULSE + CELL-FIT SHEETS]
-  #grid(
-    columns: (auto, auto),
-    gutter: 1.2em,
-    align: center,
-    [
-      #text(size: 13pt)[
-        $ V = U_"oc" - I R_0 - v_"RC" $ <eq:rc-v>
-      ]
-      #text(size: 13pt)[
-        $ (dif v_"RC")/(dif t) = -v_"RC"/(R_1 C_1) + I/C_1 $ <eq:rc-dyn>
-      ]
-      - Public CALB 58 Ah NMC HPPC pulse, 25 °C, ~80% SoC.
-      - 58 A discharge, 30 s on, then rest; 694 samples.
-      - $R_0 = #key[1.217 mΩ]$ from the instantaneous step.
-      - $R_1 = #key[0.812 mΩ]$; $tau = #key[24.97 s]$; $C_1 = #key[30,766 F]$.
-      - Pack resistance: $R_0 · N_s/N_p = #key[66.35 mΩ]$.
-      - E66a datasheet DCIR is 1.37 mΩ; the 11% difference is reasonable for a different cell.
+      #card([PARAMETER EXTRACTION], [
+        #set text(size: 10.2pt)
+        $ V = U_"oc" - I R_0 - v_"RC", quad (dif v_"RC")/(dif t) = -v_"RC"/(R_1 C_1) + I/C_1 $
+        - *Pulse:* CALB 58 Ah NMC (`25 °C`, `~80%` SoC, `I = 58.03 A`, 30 s, Zenodo#cite(7)).
+        - *Voltages:* $V_0 = 4.0214$, $V_1 = 3.9516$, $V_2 = 3.8908$, $V_3 = 3.9623$, $V_infinity = 4.0094" V"$.
+        - *Ohmic $R_0$:* $((V_0-V_1)+(V_3-V_2))/(2 I) = #key[1.217 mΩ]$
+        - *Polarisation $R_1$:* $(V_infinity - V_3)/I = #key[0.812 mΩ]$
+        - *Time constant:* $tau = #key[24.971 s]$ → $C_1 = tau/R_1 = #key[30,766 F]$ (RMS `13.09 mV`)
+        - *Pack $R$:* $R_0 dot 109 / 2 = #key[66.35 mΩ]$
+      ], accent: teal)
     ],
     [
       #let pulse = csv("data/hppc.csv").slice(1)
       #let pt = pulse.map(r => float(r.at(0)))
       #let pi = pulse.map(r => float(r.at(1)))
       #let pv = pulse.map(r => float(r.at(2)))
-      #figure(
-        {
-          set text(size: 9pt)
-          grid(
-            columns: 1,
-            gutter: 0.35em,
-            lq.diagram(
-              width: 100%, height: 3.6cm, cycle: (teal,),
-              xaxis: (ticks: (0, 100, 200, 300, 400, 500, 600), subticks: none),
-              yaxis: (ticks: (0, 20, 40, 60)),
-              xlabel: [time (s)], ylabel: [current (A)],
-              lq.plot(pt, pi, color: teal, stroke: teal + 1pt),
-              lq.plot((119.56, 119.56), (0, 60), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
-              lq.plot((149.551, 149.551), (0, 60), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
-            ),
-            lq.diagram(
-              width: 100%, height: 3.6cm, cycle: (amber,),
-              xaxis: (ticks: (0, 100, 200, 300, 400, 500, 600), subticks: none),
-              yaxis: (ticks: (3.88, 3.92, 3.96, 4.00, 4.04)),
-              xlabel: [time (s)], ylabel: [voltage (V)],
-              lq.plot(pt, pv, color: amber, stroke: amber + 1pt),
-              lq.plot((119.56, 119.56), (3.88, 4.04), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
-              lq.plot((149.551, 149.551), (3.88, 4.04), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
-            ),
-          )
-        },
-        caption: [Measured HPPC pulse used in the cell-fit sheet. Dashed lines mark the current step on/off; the ohmic jump gives $R_0$, the relaxation gives $R_1 C_1$.],
-      ) <fig:hppc>
-      #src([Data: CALB Cell 4-5 HPPC, Zenodo 10.5281/zenodo.22301764#cite(7). The E66a#cite(8) is a different cell; the fit is representative, not exact.])
+      #card([MEASURED HPPC STEP & RECOVERY (EXCEL `8_Pulse_Data`)], [
+        #set text(size: 8pt)
+        #lq.diagram(
+          width: 100%, height: 3.4cm, cycle: (teal,),
+          xaxis: (ticks: (0, 150, 300, 450, 600), subticks: none),
+          yaxis: (ticks: (0, 20, 40, 60)),
+          xlabel: [time (s)], ylabel: [current (A)],
+          lq.plot(pt, pi, color: teal, stroke: teal + 1pt),
+          lq.plot((119.56, 119.56), (0, 60), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
+          lq.plot((149.551, 149.551), (0, 60), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
+        )
+        #v(0.2em)
+        #lq.diagram(
+          width: 100%, height: 3.4cm, cycle: (amber,),
+          xaxis: (ticks: (0, 150, 300, 450, 600), subticks: none),
+          yaxis: (ticks: (3.88, 3.92, 3.96, 4.00, 4.04)),
+          xlabel: [time (s)], ylabel: [voltage (V)],
+          lq.plot(pt, pv, color: amber, stroke: amber + 1pt),
+          lq.plot((119.56, 119.56), (3.88, 4.04), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
+          lq.plot((149.551, 149.551), (3.88, 4.04), mark: none, stroke: (paint: muted, thickness: 0.6pt, dash: "dashed")),
+        )
+      ], accent: amber, pad: 6pt)
     ],
   )
 ]
 
 // ============================================================
-// 16 · 9_THERMAL
+// 12 · THERMAL & CHARGING TRIP
 // ============================================================
-#sl([Liquid cooling is not optional])[
-  #sheettag[THERMAL SHEET]
+#sl([Thermal Management & Coimbatore–Bengaluru Trip])[
+  #sheettag[UNIT 2 · 9_Thermal + 10_Charging]
   #grid(
-    columns: (auto, auto),
-    gutter: 1.2em,
+    columns: (0.95fr, 1.05fr),
+    gutter: 1.0em,
     align: center,
     [
-      #text(size: 13pt)[
-        $ Q = I^2 R $ <eq:heat>
-      ]
-      #text(size: 13pt)[
-        $ Delta T = Q / (m c_p) $ <eq:dt>
-      ]
-      - 100 kW DC → #key[250 A] pack current.
-      - Heat: #key[4.15 kW] with the HPPC fit; #key[4.67 kW] with datasheet DCIR.
-      - Thermal mass: 218 × 0.897 × 1,040 → #key[#box[203 kJ/K]]
-      - Without cooling: #warn[47.7 K] (fit) or #warn[53.7 K] (datasheet).
-      - Comfort window 15–30 °C; both bases exceed it.
+      #card([PACK HEAT & UNCOOLED RISE ($c_p = 1040$ J/kg·K#cite(8))], [
+        #set text(size: 10pt)
+        - *MIDC heat:* $sum I^2 R Delta t = #key[7.97 Wh]$ (`24.3 W` avg).
+        - *100 kW DC (`250 A`):* $Q = 250^2 times 0.06635 = #key[4,147 W]$ (`9,704 kJ` in 39 min).
+        - *Uncooled $Delta T$:* $9704010 / (195.55 times 1040) = #warn[47.7 K]$ (`53.7 K` DCIR) → liquid cooling mandatory.
+        #v(0.2em)
+        #lq.diagram(
+          width: 85%, height: 2.9cm, cycle: (teal,),
+          xaxis: (ticks: ((0, [HPPC fit]), (1, [Datasheet])), subticks: none),
+          yaxis: (ticks: (0, 20, 40, 60)),
+          ylabel: [ΔT (K)],
+          lq.bar((0, 1), (47.7, 53.7), fill: (teal, amber), width: 0.45),
+          lq.plot((-0.5, 1.5), (15, 15), mark: none, stroke: (paint: bad, thickness: 0.8pt, dash: "dashed")),
+        )
+      ], accent: bad)
     ],
     [
-      #figure(
-        {
-          set text(size: 9pt)
-          lq.diagram(
-            width: 100%, height: 5.2cm, cycle: (teal,),
-            xaxis: (ticks: ((0, [HPPC fit]), (1, [Datasheet])), subticks: none),
-            yaxis: (ticks: (0, 15, 30, 45, 60)),
-            ylabel: [ΔT without cooling (K)],
-            lq.bar((0, 1), (47.7, 53.7), fill: (teal, amber), width: 0.5),
-            lq.plot((-0.5, 1.5), (15, 15), mark: none, stroke: (paint: bad, thickness: 0.8pt, dash: "dashed")),
-          )
-        },
-        caption: [Temperature rise over 39 min of 100 kW charging with no cooling. The dashed line is the 15 K comfort threshold.],
-      ) <fig:thermal>
-      #src([Case study: Hyundai Kona / Ioniq LG Nanjing folded anode tab, NHTSA 21V-127#cite(11). BMS should flag voltage spread and temperature, not just one cell.])
+      #card([COIMBATORE → BENGALURU (`360 km` @ `80 km/h`#cite(12))], [
+        #set text(size: 10.2pt)
+        - *Highway consumption:* `126.30 Wh/km` → $E_"trip" = #key[45.47 kWh]$.
+        - *Available (90%→10%):* `39.06 kWh` · *Added/stop (10%→80%):* `34.18 kWh`.
+        - *Stops needed:* `ceil((45.47 - 39.06)/34.18) =` #key[1 stop] (`39 min` @ `52.59 kW` + `15 min` overhead).
+        - *Total trip time:* `360/80 + 54/60 =` #key[5.40 h] · *Home AC (11 kW):* #key[4.67 h].
+        - *Standards:* CCS2, Type 2, IEC 61851 Mode 3/4, DIN 70121 / ISO 15118, V2L (Kia#cite(1)).
+      ], accent: teal)
     ],
   )
 ]
 
 // ============================================================
-// 17 · 10_CHARGING
+// 13 · CHAPTER 03
 // ============================================================
-#sl([One stop, because the math says so])[
-  #sheettag[CHARGING SHEET]
+#chapter-spread("03", [400 V Si IGBT.\n126 kW IPMSM Drive.], [BorgWarner iDM146 inverter sizing, SPWM vs SVPWM harmonics, Infineon IGBT losses, calibrated IPMSM d-q envelope, and 16_MIDC.], img: "images/edrive_inverter.jpg")
+
+// ============================================================
+// 14 · INVERTER SIZING
+// ============================================================
+#sl([Integrated e-Drive & 2-Level VSI Sizing])[
+  #sheettag[UNIT 3 · 11_Inverter (BorgWarner iDM146 Viper Proxy)]
   #grid(
-    columns: (auto, auto),
-    gutter: 1.2em,
+    columns: (0.95fr, 1.05fr),
+    gutter: 1.0em,
     align: center,
     [
-      - CBE → BLR: #key[360 km] at 80 km/h.
-      - Consumption: #key[126.3 Wh/km] → #key[45.5 kWh].
-      - Start 90%; reserve 10%; charge to 80%.
-      - Available: #key[39.1 kWh], added #key[34.2 kWh].
-      - Stops: #key[1]. Charge: #key[39 min] + 15 min overhead.
-      - Total: #key[5.4 h]. AC 0–100%: #key[4.67 h].
-      #callout([WHY 80%?], [
-        The 10–80% window is the published fast-charge window#cite(1). Charging to 100% hits the CC–CV taper: more time, more heat, and no benefit for this trip.
-      ])
+      #card(none, [
+        #image("images/edrive_inverter.jpg", width: 65%)
+        #v(0.2em)
+        #set text(size: 8.8pt)
+        #table(
+          columns: (1.1fr, auto, 1.15fr),
+          align: center,
+          stroke: none,
+          fill: (x, y) => if y == 0 { navy.lighten(92%) } else if calc.odd(y) { paper.lighten(45%) } else { cardbg },
+          inset: (x: 3.5pt, y: 2.2pt),
+          table.header([*Parameter*], [*Value*], [*Source / Basis*]),
+          [Inverter proxy], [BorgWarner iDM146], [K1 sister Inster#cite(13)],
+          [Topology / $f_"sw"$], [2-level Si IGBT · 10 kHz], [400 V class#cite(13) / assumed],
+          [Inverter $P_"out"$], [132.63 kW], [$126 / 0.95$ ($cos phi = 0.88$)],
+          [Device class], [#key[650 V] · #key[798.3 A]], [40% V · 25% I margin],
+        )
+      ], accent: navy, pad: 5pt)
     ],
     [
-      #figure(
-        cetz.canvas(length: 1.1cm, {
-          import cetz.draw: *
-          line((0, 0.8), (10, 0.8), stroke: navy + 1.4pt)
-          circle((0, 0.8), radius: 0.13, fill: teal, stroke: none)
-          circle((5, 0.8), radius: 0.13, fill: amber, stroke: none)
-          circle((10, 0.8), radius: 0.13, fill: teal, stroke: none)
-          content((0, 1.25), text(size: 7pt)[CBE])
-          content((5, 1.25), text(size: 7pt)[1 stop])
-          content((10, 1.25), text(size: 7pt)[BLR])
-          content((0, 0.25), anchor: "west", text(size: 6.5pt)[90%])
-          content((5, 0.25), text(size: 6.5pt)[10% → 80%])
-          content((10, 0.25), anchor: "east", text(size: 6.5pt)[10%])
-          content((5, -0.2), text(size: 6.5pt, fill: muted)[360 km])
-        }),
-        caption: [One-stop route. The SoC labels show the start, the charge window at the stop, and the arrival reserve; the energy arithmetic is in the charging sheet.],
-      ) <fig:trip>
-      #v(0.3em)
-      #grid(
-        columns: (1fr, 1fr),
-        gutter: 0.35em,
-        [
-          #block(fill: paper, stroke: 0.5pt + rule, inset: 6pt, radius: 2pt)[
-            #text(size: 8pt, fill: muted)[DC] \ #text(size: 10pt)[CCS2]
-          ]
-        ],
-        [
-          #block(fill: paper, stroke: 0.5pt + rule, inset: 6pt, radius: 2pt)[
-            #text(size: 8pt, fill: muted)[AC] \ #text(size: 10pt)[Type 2]
-          ]
-        ],
-        [
-          #block(fill: paper, stroke: 0.5pt + rule, inset: 6pt, radius: 2pt)[
-            #text(size: 8pt, fill: muted)[MODES] \ #text(size: 10pt)[IEC 61851 · 3 / 4]
-          ]
-        ],
-        [
-          #block(fill: paper, stroke: 0.5pt + rule, inset: 6pt, radius: 2pt)[
-            #text(size: 8pt, fill: muted)[COMMS] \ #text(size: 10pt)[DIN 70121 · ISO 15118]
-          ]
-        ],
-      )
-      #text(size: 8pt, fill: muted)[Kia does not state IS 17017 / AIS-138 compliance; V2L yes, V2G not published.#cite(12)]
+      #card([WORST-CASE SIZING DERIVATIONS (MIN $V_"dc" = 272.5$ V)], [
+        #set text(size: 10.5pt)
+        $ V_"LL,rms,nom" = 400/sqrt(2) = #key[282.84 V], quad V_"LL,rms,min" = 272.5/sqrt(2) = #key[192.69 V] $
+        $ I_"rms,worst" = P_"out"/(sqrt(3) V_"LL,rms,min" cos phi) = 132632/(sqrt(3) times 192.69 times 0.88) = #key[451.60 A] $
+        $ hat(I)_"worst" = sqrt(2) times 451.60 = #key[638.66 A] $
+        $ V_"dev" = 457.8 times 1.40 = #key[640.92 V] arrow 650" V class" $
+        $ I_"dev" = 638.66 times 1.25 = #key[798.32 A] $
+        - *Hardware:* Viper 6-switch module, isolated gate drivers, DC-link cap, phase current sensors, resolver, ASIL-D MCU, liquid cooling (Kia#cite(1)).
+      ], accent: teal)
     ],
   )
 ]
 
 // ============================================================
-// 18 · ASSUMPTIONS / LIMITATIONS
+// 15 · PWM & HARMONICS
 // ============================================================
-#sl([Assumptions, limitations, and verification])[
+#sl([Modulation Strategy: SPWM vs SVPWM])[
+  #sheettag[UNIT 3 · 12_PWM + 12_PWM_Wave ($V_"dc" = 400$ V, $m_f = 15$)]
   #grid(
-    columns: (auto, auto),
-    gutter: 1.4em,
+    columns: (0.92fr, 1.08fr),
+    gutter: 1.0em,
     align: center,
     [
-      #text(size: 10pt, weight: "bold", fill: teal)[ASSUMPTIONS]
-      #v(0.3em)
-      - *Kerb mass:* 1,500 kg from a 3-method estimate, capped by GVW.
-      - *Energy window:* 95% usable DoD; 400 V pack; $G = 10$.
-      - *Aerodynamics:* $C_d = 0.34$; $A = 2.56$ m² from the 0.85 fill factor.
-      - *Cell:* LG E66a is a representative cell, not Kia's cell.
-      - *Cycle model:* single $eta$, fixed $mu$, no thermal or motor-map effects.
+      #card([MODULATION & DFT SUMMARY], [
+        #set text(size: 10.2pt)
+        $ V_"ab1,SPWM" = (sqrt(3))/2 m V_"dc" = #key[311.77 V peak] quad (m = 0.9) $
+        - *SVPWM:* min–max zero-sequence injection extends linear range to $m = 2/sqrt(3) = #key[1.155]$ (`0.707 V_dc` vs `0.612 V_dc` → `+15.5%`).
+        #v(0.25em)
+        #set text(size: 8.8pt)
+        #table(
+          columns: (auto, auto, auto, auto, auto),
+          align: center,
+          stroke: none,
+          fill: (x, y) => if y == 0 { navy.lighten(92%) } else if calc.odd(y) { paper.lighten(45%) } else { cardbg },
+          inset: (x: 4pt, y: 2.3pt),
+          table.header([*$m$*], [*SPWM $V_"ab1"$*], [*SVPWM $V_"ab1"$*], [*SPWM THD*], [*SVPWM THD*]),
+          [0.90], [221.1 V], [220.5 V], [70.0%], [71.2%],
+          [1.10], [259.6 V], [269.8 V], [56.7%], [49.2%],
+          [1.155], [267.0 V], [#key[282.1 V]], [54.8%], [#key[46.1%]],
+          [1.30], [277.7 V], [297.2 V], [50.7%], [43.2%],
+        )
+      ], accent: teal)
     ],
     [
-      #text(size: 10pt, weight: "bold", fill: bad)[LIMITATIONS]
-      #v(0.3em)
-      - Unit 2 cached values need a recalculate-and-save before submission.
-      - The thermal sheet text says 54 K; the HPPC-fit basis gives #warn[47.7 K].
-      - The pack sheet says 458.2 V; $109 × 4.2 = #key[457.8 V]$.
-      - The cell-fit sheet leaves the model RMS error blank.
-      - One 109S module sits at 398.6 V, above the 60 V service limit.
-      - Only two coolant sensors; no per-cell temperature map.
+      #let pw = csv("data/pwm_wave.csv").slice(1)
+      #let pt = pw.map(r => float(r.at(0)))
+      #let pcar = pw.map(r => float(r.at(1)))
+      #let pref = pw.map(r => float(r.at(2)))
+      #let ph = csv("data/pwm_harmonics.csv").slice(1)
+      #let hh = ph.map(r => float(r.at(0)))
+      #let hsp = ph.map(r => float(r.at(1)))
+      #let hsv = ph.map(r => float(r.at(2)))
+      #card([CARRIER, REFERENCE & HARMONIC SPECTRUM (EXCEL `12_PWM`)], [
+        #set text(size: 8pt)
+        #lq.diagram(
+          width: 100%, height: 3.4cm,
+          xaxis: (ticks: (0, 0.25, 0.5, 0.75, 1.0), subticks: none),
+          yaxis: (ticks: (-1, 0, 1)),
+          xlabel: [t / T], ylabel: [carrier & ref],
+          lq.plot(pt, pcar, mark: none, stroke: muted + 0.6pt),
+          lq.plot(pt, pref, mark: none, stroke: teal + 1.2pt),
+        )
+        #v(0.2em)
+        #lq.diagram(
+          width: 100%, height: 3.4cm,
+          xaxis: (ticks: (1, 5, 10, 15, 20, 25), subticks: none),
+          yaxis: (ticks: (0, 100, 200, 320)),
+          xlabel: [harmonic h], ylabel: [|V_ab,h| (V)],
+          lq.bar(hh, hsp, fill: teal, width: 0.4, offset: -0.2, label: [SPWM]),
+          lq.bar(hh, hsv, fill: amber, width: 0.4, offset: 0.2, label: [SVPWM]),
+        )
+      ], accent: navy, pad: 6pt)
     ],
   )
-  #v(0.4em)
-  #callout([VERIFICATION STATUS], [
-    Six requirements are closed by calculation: #good[five PASS], #warn[one CHECK]. Three qualitative requirements are verified by inspection or functional test. The CHECK is explained by the certified-cycle gap, not hidden.
-  ], accent: navy)
 ]
 
 // ============================================================
-// 19 · CLOSING
+// 16 · INVERTER LOSSES
 // ============================================================
-#slide(config: config-page(fill: navy, header: none, footer: none, margin: 2em))[
-  #align(center + horizon)[
-    #set text(font: "New Computer Modern", fill: paper)
-    #text(size: 10pt, weight: "bold", fill: amber)[CLOSING STATEMENT]
-    #v(0.5em)
-    #text(size: 30pt, weight: "bold")[The workbook is the evidence.]
-    #v(0.7em)
-    #line(length: 35%, stroke: 2.5pt + amber)
-    #v(0.7em)
-    #text(size: 15pt)[
-      Every published number has a source. \
-      Every derived number has a method. \
-      Every unmet target has an explanation.
-    ]
-    #v(0.8em)
-    #text(size: 11pt, fill: paper.transparentize(20%))[
-      Unit 1: 5 PASS · 1 CHECK. Unit 2: 51.50 kWh rebuild · 66.35 mΩ pack · one charging stop.
-    ]
-  ]
+#sl([98.26% Inverter Efficiency: Infineon IGBT Loss Model])[
+  #sheettag[UNIT 3 · 13_Losses (Infineon FS820R08A6P2B Datasheet Proxy)]
+  #grid(
+    columns: (0.98fr, 1.02fr),
+    gutter: 1.0em,
+    align: center,
+    [
+      #card([DATASHEET LINEARIZATION ($T_"vj" = 150$ °C)], [
+        #set text(size: 10pt)
+        - *Device:* Infineon `FS820R08A6P2B` (`750 V, 820 A` Si IGBT, V3.1)#cite(14) (Graovac & Pürschel method#cite(15)).
+        - *IGBT & Diode:* $u_"CE0" = 0.724" V"$, $r_C = 0.946" m"Omega$, $u_"D0" = 0.935" V"$, $r_D = 0.811" m"Omega$.
+        - *Switching (@ 450 A, 400 V):* $E_"on"+E_"off" = 46.5" mJ"$, $E_"rec" = 13.0" mJ"$.
+        - *Current:* $V_"LL" = 0.612 m V_"dc"$, $hat(I) = sqrt(2) P / (sqrt(3) V_"LL" cos phi)$.
+        - *MIDC loss fit:* $P_"loss" = a hat(I) + b hat(I)^2 + c hat(I)$ (`a=1.445, b=0.0014, c=2.525`).
+      ], accent: teal)
+    ],
+    [
+      #card([PEAK POWER VS 80 KM/H CRUISE LOSSES], [
+        #set text(size: 9.2pt)
+        #table(
+          columns: (1.25fr, auto, auto),
+          align: center,
+          stroke: none,
+          fill: (x, y) => if y == 0 { navy.lighten(92%) } else if calc.odd(y) { paper.lighten(45%) } else { cardbg },
+          inset: (x: 4pt, y: 2.7pt),
+          table.header([*Loss (3 legs, 10 kHz)*], [*Peak (132.6 kW)*], [*80 km/h (9.90 kW)*]),
+          [Modulation $m$ / $cos phi$], [1.00 / 0.88], [0.95 / 0.80],
+          [Line RMS voltage $V_"LL"$], [244.95 V], [232.70 V],
+          [Phase current peak $hat(I)$], [502.39 A], [43.43 A],
+          [Threshold cond. ($u|i|$)], [725.95 W], [63.58 W],
+          [Resistive cond. ($r i^2$)], [352.96 W], [2.62 W],
+          [Switching ($E_"on/off/rec"$)], [1,268.68 W (54%)], [109.67 W (62%)],
+          [Total inverter loss], [#warn[2,347.59 W]], [#key[175.87 W]],
+          [Inverter efficiency $eta_"inv"$], [#good[98.26%]], [#good[98.25%]],
+        )
+      ], accent: navy, pad: 6pt)
+    ],
+  )
 ]
 
 // ============================================================
-// 20 · REFERENCES
+// 17 · IPMSM d-q MODEL
 // ============================================================
-#sltop([References])[
-  #set text(size: 10pt)
-  #set align(left)
-  #set par(justify: false)
+#sl([Calibrated 400 V IPMSM d-q Model & Transform Check])[
+  #sheettag[UNIT 3 · 14_dq_Model (Calibrated to Kia 126 kW / 255 N·m)]
+  #grid(
+    columns: (0.98fr, 1.02fr),
+    gutter: 1.0em,
+    align: center,
+    [
+      #card([IPMSM PARAMETERS], [
+        #set text(size: 9.2pt)
+        #table(
+          columns: (1.15fr, auto, 1.05fr),
+          align: center,
+          stroke: none,
+          fill: (x, y) => if y == 0 { navy.lighten(92%) } else if calc.odd(y) { paper.lighten(45%) } else { cardbg },
+          inset: (x: 4pt, y: 2.6pt),
+          table.header([*Parameter*], [*Value*], [*Basis*]),
+          [Pole pairs $p$], [4 (8-pole)], [400 V traction assumption],
+          [Flux linkage $psi_f$], [0.07206 Wb], [Calibrated to 255 N·m / 126 kW],
+          [$L_d$ / $L_q$], [81 µH / 181 µH], [IPM saliency $L_q/L_d = 2.23$],
+          [Stator $R_s$], [20 mΩ], [400 V IPMSM assumption],
+          [Peak current $hat(I)_"max"$], [502.39 A], [From `13_Losses` (126 kW)],
+        )
+        #v(0.25em)
+        #align(center)[$ T_e = 3/2 p [ psi_f i_q + (L_d - L_q) i_d i_q ] $]
+      ], accent: navy, pad: 6pt)
+    ],
+    [
+      #card([CLARKE/PARK & 3,000 RPM CHECK], [
+        #set text(size: 10pt)
+        *1. Transform Check ($hat(I)=250" A", delta=120 degree, theta=30 degree$):*
+        - $i_a = -216.51" A", i_b = 216.51" A", i_c = 0" A"$
+        - Clarke: $i_alpha = #key[-216.51 A] quad i_beta = #key[125.00 A]$
+        - Park: $i_d = #key[-125.00 A] quad i_q = #key[216.51 A]$ (`0.00 A` error)
+        #v(0.3em)
+        *2. Steady-State at 3,000 rpm ($omega_e = 1256.6" rad/s"$):*
+        - $v_d = R_s i_d - omega_e L_q i_q = #key[-51.74 V]$
+        - $v_q = R_s i_q + omega_e (L_d i_d + psi_f) = #key[82.16 V]$
+        - $|v| = #key[97.09 V] < 230.94" V"$ ($V_"dc"/sqrt(3)$) → feasible
+        - $T = #key[93.61] + #key[16.24] = #key[109.85 N·m]$ (`34.51 kW`)
+      ], accent: teal)
+    ],
+  )
+]
+
+// ============================================================
+// 18 · TORQUE-SPEED ENVELOPE
+// ============================================================
+#sl([MTPA & Flux-Weakening Torque–Speed Envelope])[
+  #sheettag[UNIT 3 · 15_Envelope ($V_"dc" = 400$ V, $V_"max" = 230.94$ V)]
+  #grid(
+    columns: (0.9fr, 1.1fr),
+    gutter: 1.0em,
+    align: center,
+    [
+      #card([MTPA & FLUX-WEAKENING RESULTS], [
+        #set text(size: 10.2pt)
+        - *Sweep:* $beta in [0 degree, 90 degree]$, $i_d = -I sin beta$, $i_q = I cos beta$, $|v| lt.eq 230.94" V"$, $I lt.eq 502.39" A"$.
+        - *MTPA corner:* $beta = #key[26 degree]$ → $T_"peak" = #key[254.90 N·m]$ (`0.9996` of Kia `255 N·m`; vs `217.2 N·m` at $beta = 0 degree$).
+        - *Model base speed:* $126000 / (254.90 times 2 pi / 60) = #key[4,720.4 rpm]$ (`59.46 km/h` vs Unit 1 `60.65 km/h`).
+        - *Top speed (`14,290 rpm`):* $P = #key[126.0 kW]$, $T = #key[84.2 N·m]$.
+      ], accent: teal)
+    ],
+    [
+      #let env = csv("data/envelope.csv").slice(1)
+      #let erpm = env.map(r => float(r.at(0)) / 1000)
+      #let etm = env.map(r => float(r.at(2)))
+      #let epm = env.map(r => float(r.at(3)))
+      #let ets = env.map(r => float(r.at(4)))
+      #let eps = env.map(r => float(r.at(5)))
+      #card([TORQUE–SPEED & POWER–SPEED (EXCEL `15_Envelope`)], [
+        #set text(size: 8pt)
+        #lq.diagram(
+          width: 100%, height: 3.45cm,
+          xaxis: (ticks: (0, 3, 6, 9, 12, 15), subticks: none),
+          yaxis: (ticks: (0, 100, 200, 280)),
+          xlabel: [motor speed (krpm)], ylabel: [torque (N·m)],
+          lq.plot(erpm, ets, mark: none, stroke: (paint: muted, thickness: 1pt, dash: "dashed"), label: [T spec]),
+          lq.plot(erpm, etm, mark: none, stroke: teal + 1.4pt, label: [T model]),
+        )
+        #v(0.2em)
+        #lq.diagram(
+          width: 100%, height: 3.45cm,
+          xaxis: (ticks: (0, 3, 6, 9, 12, 15), subticks: none),
+          yaxis: (ticks: (0, 40, 80, 126)),
+          xlabel: [motor speed (krpm)], ylabel: [power (kW)],
+          lq.plot(erpm, eps, mark: none, stroke: (paint: muted, thickness: 1pt, dash: "dashed"), label: [P spec]),
+          lq.plot(erpm, epm, mark: none, stroke: amber + 1.4pt, label: [P model]),
+        )
+      ], accent: navy, pad: 6pt)
+    ],
+  )
+]
+
+// ============================================================
+// 19 · WHOLE-VEHICLE 16_MIDC
+// ============================================================
+#sl([Full-Vehicle Integration: 100% Inside Motor Envelope])[
+  #sheettag[UNIT 3 · WHOLE-VEHICLE MIDC CHECK (16_MIDC)]
+  #grid(
+    columns: (0.92fr, 1.08fr),
+    gutter: 1.0em,
+    align: center,
+    [
+      #card([MIDC OPERATING & ENERGY SUMMARY], [
+        #set text(size: 10.2pt)
+        - *Envelope margin:* #good[100%] of `1,181 s` inside $T_"env"$; peak $T_"motor" = #key[62.49 N·m]$ (`28.55%` of $T_"env"$).
+        - *Speed:* max #key[7,144.5 rpm]; `19.8%` of cycle in flux weakening.
+        - *Extra checks:* `100 km/h` → `7,938 rpm / 19.09 N·m`; `8%` grade → `58.92 N·m` (inside).
+        - *Inverter loss:* #key[53.50 Wh] over MIDC (replaces constant $eta_"PC" = 0.98$).
+        - *Unit 3 consumption:* #key[107.68 Wh/km] (`+1.67%` vs Unit 1 `105.91 Wh/km`).
+        - *Predicted range:* $48.83 / 107.68 times 1000 = #key[453.47 km]$.
+      ], accent: teal)
+    ],
+    [
+      #let mu3 = csv("data/midc_u3.csv").slice(1)
+      #let m3t = mu3.map(r => float(r.at(0)))
+      #let m3n = mu3.map(r => float(r.at(1)) / 1000)
+      #let m3tq = mu3.map(r => float(r.at(2)))
+      #let m3il = mu3.map(r => float(r.at(4)))
+      #let env2 = csv("data/envelope.csv").slice(1)
+      #let erpm2 = env2.map(r => float(r.at(0)) / 1000)
+      #let etm2 = env2.map(r => float(r.at(2)))
+      #card([MIDC POINTS ON ENVELOPE & INVERTER LOSS (EXCEL `16_MIDC`)], [
+        #set text(size: 8pt)
+        #lq.diagram(
+          width: 100%, height: 3.45cm,
+          xaxis: (ticks: (0, 3, 6, 9, 12, 15), subticks: none),
+          yaxis: (ticks: (-60, 0, 100, 200, 260)),
+          xlabel: [motor speed (krpm)], ylabel: [torque (N·m)],
+          lq.plot(erpm2, etm2, mark: none, stroke: navy + 1.2pt, label: [T_env]),
+          lq.plot(m3n, m3tq, stroke: none, mark: ".", mark-size: 2.5pt, color: teal, label: [MIDC]),
+        )
+        #v(0.2em)
+        #lq.diagram(
+          width: 100%, height: 3.45cm,
+          xaxis: (ticks: (0, 300, 600, 900, 1200), subticks: none),
+          yaxis: (ticks: (0, 100, 200, 300)),
+          xlabel: [time (s)], ylabel: [P_inv loss (W)],
+          lq.plot(m3t, m3il, mark: none, stroke: amber + 1pt),
+        )
+      ], accent: amber, pad: 6pt)
+    ],
+  )
+]
+
+// ============================================================
+// 20 · SUMMARY
+// ============================================================
+#sl([Kia Syros EV X-Line ER — Complete Spec & Result Sheet])[
+  #sheettag[UNITS 1–3 · END-TO-END SUMMARY]
+  #card(none, [
+    #set text(size: 9.8pt)
+    #table(
+      columns: (0.7fr, 1.3fr, 1.15fr, 1.15fr),
+      align: center,
+      stroke: none,
+      fill: (x, y) => if y == 0 { navy.lighten(92%) } else if calc.odd(y) { paper.lighten(45%) } else { cardbg },
+      inset: (x: 5pt, y: 3.5pt),
+      table.header([*Unit*], [*Subsystem / Check*], [*Key Result*], [*Basis / Source*]),
+      [Unit 1], [Vehicle & MIDC], [1,600 kg · 105.91 Wh/km · 461.1 km], [Kia + 3rd-party + CMVR MIDC],
+      [Unit 1], [Sizing (10 checks)], [126 kW (1.51×) · 52.7% grade · Chk 8: 0.88×], [Dynamics & kinematics],
+      [Unit 2], [109S2P Pack & BMS], [51.50 kWh · 398.6 V · 7× LTC6813-1], [LG E66a (BatteryDesign/Batemo)],
+      [Unit 2], [1-RC Fit & Thermal], [66.35 mΩ · 4.15 kW DC heat (47.7 K)], [CALB HPPC (Zenodo) + $I^2 R$],
+      [Unit 2], [CBE → BLR Trip], [1 stop (39 min) · 5.4 h total · CCS2], [Unit 1 80 km/h (126.3 Wh/km)],
+      [Unit 3], [Inverter & Losses], [650 V / 798 A · 98.26% eff. (2.35 kW peak)], [BorgWarner iDM146 + Infineon],
+      [Unit 3], [IPMSM & `16_MIDC`], [254.9 N·m @ 26° · 107.68 Wh/km (453.5 km)], [Calibrated d-q + `13_Losses`],
+    )
+  ], accent: teal, pad: 6pt)
+]
+
+// ============================================================
+// 21 · REFERENCES
+// ============================================================
+#sltop([Source Register & References])[
+  #set text(size: 9.2pt)
   #grid(
     columns: (1fr, 1fr),
-    gutter: 1.6em,
-    align: left,
+    gutter: 1.2em,
     [
-      [1] Kia India, *Syros EV brochure 2026*; *Syros EV owner's manual 2026*. kia.com.
-      [2] Kia India, *Syros price list and EV warranty policy*. kia.com.
-      [3] Hyundai India, *Creta Electric specifications* (shared 51.4 kWh / 126 kW powertrain; 400 V, 180 km/h). hyundai.com.
-      [4] Team-BHP, *2026 Kia Syros EV review* (Cd 0.34). team-bhp.com.
-      [5] Autocar India, *Kia Syros EV specifications and review*; CarWale first drive; The Hindu review.
-      [6] MoRTH/CMVR/TAP-115/116 Issue 4, Chapter 3, Tables II–III: MIDC cycle and reference mass.
+      #card([VEHICLE & STANDARDS], [
+        *[1]* Kia India, *Syros EV Brochure 2026* & *Owner's Manual 2026* (official). \
+        *[2]* Kia India, *Syros Price List & EV Warranty Policy* (official). \
+        *[3]* Hyundai India / HT Auto, *Creta Electric Specs* (400 V, 180 km/h sibling). \
+        *[4]* Team-BHP, *2026 Kia Syros EV Review* ($C_d = 0.34$). \
+        *[5]* Autocar India, CarWale, The Hindu (*Syros EV & ICE specs/reviews*). \
+        *[6]* MoRTH / CMVR / TAP-115/116 Issue 4, Tables II–III (MIDC cycle). \
+        *[7]* CALB Cell 4-5 HPPC Dataset, Zenodo `10.5281/zenodo.22301764`.
+      ], accent: teal)
     ],
     [
-      [7] CALB Cell 4-5 HPPC dataset, Zenodo 10.5281/zenodo.22301764 (CC BY 4.0).
-      [8] Battery Design, *LG E66a*; Batemo Cell Explorer, *LG Chem E66a*. batterydesign.net; batemo.com.
-      [9] Sandia NMC cycle-life study, DOI 10.1149/1945-7111/abae37.
-      [10] Analog Devices, *LTC6813-1* 18-channel battery monitor. analog.com.
-      [11] NHTSA recall 21V-127, Hyundai Kona / Ioniq LG Nanjing cells, 2021.
-      [12] AIS-156, IS 16893, IS 17017, IEC 61851, ISO 15118 / DIN 70121 (standards referenced in the charging sheet).
+      #card([BATTERY, INVERTER & MOTOR PROXIES], [
+        *[8]* Battery Design & Batemo Cell Explorer (*LG E66a* NMC712, $c_p$). \
+        *[9]* Sandia NMC Cycle-Life Study, DOI `10.1149/1945-7111/abae37`. \
+        *[10]* Analog Devices, *LTC6813-1* 18-channel battery monitor. \
+        *[11]* NHTSA Recall `21V-127` (Hyundai Kona / Ioniq LG Nanjing cells). \
+        *[12]* Savaari (CBE→BLR 360 km); AIS-156, IS 17017, IEC 61851, ISO 15118. \
+        *[13]* BorgWarner, *iDM146 Viper* 400 V Si IGBT eDrive (K1 Inster sister). \
+        *[14]* Infineon, *FS820R08A6P2B* 750 V / 820 A EDT2 IGBT Datasheet V3.1. \
+        *[15]* D. Graovac & M. Pürschel, *IGBT Power Losses Calculation*, Infineon AN.
+      ], accent: navy)
     ],
   )
-  #v(0.6em)
-  #callout([SOURCE REGISTER], [
-    Primary data: the Unit 1 and Unit 2 team workbooks. Every derived value is tagged in the workbook; every cited value was cross-checked against the source or the workbook formula. The calculation trail and symbol register follow in the backup.
-  ], accent: navy)
 ]
 
 // ============================================================
-// BACKUP · CALCULATION TRAIL 1/3
+// TECHNICAL APPENDIX · CALCULATION TRAILS 1–4
 // ============================================================
-#sltop([Backup — calculation trail (1/3)])[
-  #sheettag[BACKUP · VEHICLE AND CYCLE]
-  #set text(size: 11.5pt)
+#sltop([Technical Appendix — Calculation Trail (1/4)])[
+  #sheettag[UNIT 1 · 1_Specs + 3_Dynamics + 3_MIDC]
+  #set text(size: 10pt)
   #trail((
     ([Kerb mass], [mean of 1,590 · 1,510 · 1,401], [1,500 kg]),
     ([Usable energy], [51.4 × 0.95], [48.83 kWh]),
     ([Frontal area], [0.85 × 1.805 × 1.670], [2.562 m²]),
-    ([Wheel radius], [(17×25.4/2 + 215×0.55)/1000], [0.33415 m]),
-    ([Max motor speed], [(180/3.6)/(2π×0.33415)×60×10], [14,290 rpm]),
-    ([Top-speed check], [(14290/10)×2π×0.33415/60×3.6], [180.013 km/h]),
-    ([MIDC consumption], [1129.77/10.667], [105.909 Wh/km]),
-    ([Predicted range], [48.83/105.909×1000], [461.05 km]),
-    ([Range gap], [(461.05 − 526)/526], [−12.35%]),
+    ([Wheel radius], [(17 × 25.4/2 + 215 × 0.55) / 1000], [0.33415 m]),
+    ([Max motor speed], [(180 / 3.6) / (2π × 0.33415) × 60 × 10], [14,290 rpm]),
+    ([Chain efficiency], [0.98 × 0.95 × 0.98], [0.91238]),
+    ([MIDC consumption], [1,129.77 Wh / 10.6674 km], [105.909 Wh/km]),
+    ([Predicted range], [48.83 / 105.909 × 1000], [461.05 km]),
+    ([Range gap vs claim], [(461.05 − 526) / 526], [−12.35%]),
   ))
-  #src([Linear notation: “/” is division, “×” is multiplication. First row: (GVW − payload), (ICE kerb + EV delta), (ICE kerb + pack − ICE powertrain).])
-  #v(0.4em)
-  #callout([WHAT THIS SHOWS], [
-    The model gives 105.9 Wh/km and 461 km; the certified claim is 12.35% higher.
-  ])
 ]
 
-// ============================================================
-// BACKUP · CALCULATION TRAIL 2/3
-// ============================================================
-#sltop([Backup — calculation trail (2/3)])[
-  #sheettag[BACKUP · SIZING AND PACK]
-  #set text(size: 10.5pt)
+#sltop([Technical Appendix — Calculation Trail (2/4)])[
+  #sheettag[UNIT 1 · 4_Sizing + UNIT 2 · 5_Cell + 6_Pack]
+  #set text(size: 9.8pt)
   #trail((
     ([Top-speed power], [(0.5×1.2×0.34×2.56×50² + 0.01×1600×9.81×50)/0.91238/1000], [80.15 kW]),
-    ([0–100 power], [0.5×1600×(100/3.6)²/8.1/0.91238/1000], [83.53 kW]),
-    ([Grade torque], [(1600×0.2 + 0.01×1600×9.81×cos θ + 1600×9.81×sin θ)×0.33415; θ = tan⁻¹(0.08)], [577.46 N·m]),
-    ([Battery energy for 526 km], [105.909×526/1000], [55.708 kWh]),
-    ([Cell energy], [3.657×64.6], [236.24 Wh]),
-    ([Series cells], [round(400/3.657)], [109]),
-    ([Parallel strings], [round(51400/(109×3.657×64.6))], [2]),
-    ([Pack energy], [109×2×3.657×64.6/1000], [51.5008 kWh]),
-    ([Pack resistance], [0.00121747×109/2], [0.06635 Ω]),
+    ([0–100 km/h power], [0.5 × 1600 × (100/3.6)² / 8.1 / 0.91238 / 1000], [83.53 kW]),
+    ([8% grade torque], [(1600×0.2 + 0.01×1600×9.81×cos θ + 1600×9.81×sin θ) × 0.33415], [577.46 N·m]),
+    ([Energy for 526 km], [105.909 × 526 / 1000], [55.708 kWh]),
+    ([Cell energy], [3.657 × 64.6], [236.24 Wh]),
+    ([Series / Parallel], [round(400 / 3.657) ; round(51400 / (109 × 3.657 × 64.6))], [109S / 2P (218 cells)]),
+    ([Pack energy], [109 × 2 × 3.657 × 64.6 / 1000], [51.5008 kWh]),
+    ([Pack resistance], [0.00121747 × 109 / 2], [0.06635 Ω]),
   ))
-  #src([Top-speed power uses v = 50 m/s; the chain efficiency is 0.98×0.95×0.98 = 0.91238. “round” is the nearest integer.])
-  #v(0.4em)
-  #callout([WHAT THIS SHOWS], [
-    The motor has 1.5× margin; the battery is 0.88× short.
-  ])
 ]
 
-// ============================================================
-// BACKUP · CALCULATION TRAIL 3/3
-// ============================================================
-#sltop([Backup — calculation trail (3/3)])[
-  #sheettag[BACKUP · BMS, THERMAL, CHARGING]
+#sltop([Technical Appendix — Calculation Trail (3/4)])[
+  #sheettag[UNIT 2 · 7_BMS + 9_Thermal + 10_Charging]
   #set text(size: 9.5pt)
   #trail((
-    ([Bleed current], [3.657/100], [36.6 mA]),
-    ([Bleed charge], [0.02×64.6×2], [2.58 Ah]),
-    ([Bleed time], [2.584/0.03657], [70.7 h]),
-    ([DC pack current], [100000/400], [250 A]),
-    ([DC heat], [250²×0.06635], [4.15 kW]),
-    ([ΔT without cooling], [4.15×39×60/(218×0.897×1040)], [47.7 K]),
-    ([Trip energy], [360×126.3/1000], [45.47 kWh]),
-    ([Available energy], [(0.9 − 0.1)×48.83], [39.06 kWh]),
-    ([Added per stop], [(0.8 − 0.1)×48.83], [34.18 kWh]),
-    ([Stops], [ceil((45.47 − 39.06)/34.18)], [1]),
-    ([Charge time], [34.18/52.586×60], [39.0 min]),
-    ([Total trip], [360/80 + (39+15)/60], [5.4 h]),
-    ([AC charge], [51.4/11], [4.67 h]),
+    ([Bleed current], [3.657 / 100], [36.6 mA]),
+    ([Bleed charge / time], [0.02 × 64.6 × 2 ; 2.584 / 0.03657], [2.584 Ah / 70.7 h]),
+    ([DC pack current], [100,000 / 400], [250 A]),
+    ([DC heat power], [250² × 0.06635], [4.15 kW]),
+    ([Uncooled ΔT (39 min)], [4,147 × 39 × 60 / (195.55 × 1040)], [47.7 K]),
+    ([Trip energy (360 km)], [360 × 126.30 / 1000], [45.47 kWh]),
+    ([Avail. / Added per stop], [(0.9 − 0.1) × 48.83 ; (0.8 − 0.1) × 48.83], [39.06 kWh / 34.18 kWh]),
+    ([Charging stops / time], [ceil((45.47 − 39.06) / 34.18) ; 34.18 / 52.586 × 60], [1 stop / 39.0 min]),
+    ([Total trip / AC 0–100%], [360 / 80 + (39 + 15) / 60 ; 51.4 / 11], [5.40 h / 4.67 h]),
   ))
-  #src([DC heat uses the HPPC-fit pack resistance of 66.35 mΩ. The datasheet basis gives 4.67 kW and 53.7 K. “ceil” rounds up to the next integer.])
-  #v(0.4em)
-  #callout([WHAT THIS SHOWS], [
-    One stop is sufficient; DC heat makes liquid cooling mandatory.
-  ])
 ]
 
-// ============================================================
-// BACKUP · SYMBOL REGISTER
-// ============================================================
-#sltop([Backup — symbol register (1/2)])[
-  #sheettag[BACKUP · SYMBOLS 1/2]
-  #set text(size: 11pt)
-  #show math.equation: set text(size: 11pt)
-  #grid(
-    columns: (1fr, 1fr),
-    gutter: 0.8em,
-    align: center,
-    [
-      #text(size: 8pt, weight: "bold", fill: teal)[VEHICLE AND CYCLE]
-      #table(
-        columns: (auto, 1fr, auto),
-        align: center,
-        stroke: none,
-        inset: (x: 8pt, y: 3.5pt),
-        table.hline(stroke: 0.6pt + ink),
-        table.header([*Sym.*], [*Meaning*], [*Unit*]),
-        table.hline(stroke: 0.3pt + rule),
-        table.vline(x: 1, stroke: 0.3pt + rule),
-        [$m$], [test mass], [kg],
-        [$a$], [acceleration], [m/s²],
-        [$C_d$], [drag coefficient], [–],
-        [$A$], [frontal area], [m²],
-        [$ρ$], [air density], [kg/m³],
-        [$μ$], [rolling resistance], [–],
-        [$g$], [gravity], [m/s²],
-        [$θ$], [grade angle], [rad],
-        [$v$], [speed], [m/s],
-        [$F_"trac"$], [traction force], [N],
-        [$P_"batt"$], [battery power], [W],
-        [$P_"wheel"$], [wheel power], [W],
-        [$η_T$], [transmission efficiency], [–],
-        [$η_M$], [motor efficiency], [–],
-        [$η_"PC"$], [converter efficiency], [–],
-      )
-    ],
-    [
-      #text(size: 8pt, weight: "bold", fill: teal)[VEHICLE AND PACK]
-      #table(
-        columns: (auto, 1fr, auto),
-        align: center,
-        stroke: none,
-        inset: (x: 8pt, y: 3.5pt),
-        table.hline(stroke: 0.6pt + ink),
-        table.header([*Sym.*], [*Meaning*], [*Unit*]),
-        table.hline(stroke: 0.3pt + rule),
-        table.vline(x: 1, stroke: 0.3pt + rule),
-        [$η$], [chain efficiency], [–],
-        [$E_"use"$], [usable energy], [kWh],
-        [$e_"MIDC"$], [cycle consumption], [Wh/km],
-        [$R$], [predicted range], [km],
-        [$G$], [gear ratio], [–],
-        [$N_s$], [series cells], [–],
-        [$N_p$], [parallel strings], [–],
-        [$V_"pack"$], [pack voltage], [V],
-        [$V_"cell"$], [cell voltage], [V],
-        [$Q_"cell"$], [cell capacity], [Ah],
-        [$E_"gross"$], [gross energy], [kWh],
-        [$"SoC"$], [state of charge], [–],
-        [$I_"cell"$], [cell current], [A],
-        [$Delta t$], [time step], [s],
-        [$R_0$], [ohmic resistance], [Ω],
-      )
-    ],
-  )
-  #src([Units are SI unless stated; dimensionless quantities are marked “–”. The two tables cover the vehicle, cycle, and pack symbols.])
-  #v(0.4em)
-  #callout([HOW TO READ], [
-    Each symbol is defined once and keeps the same meaning in every equation. The next slide continues with the cell, thermal, and charging symbols.
-  ], accent: navy)
-]
-
-#sltop([Backup — symbol register (2/2)])[
-  #sheettag[BACKUP · SYMBOLS 2/2]
-  #set text(size: 11pt)
-  #show math.equation: set text(size: 11pt)
-  #grid(
-    columns: (1.1fr, 0.9fr),
-    gutter: 1em,
-    align: center,
-    [
-      #text(size: 9pt, weight: "bold", fill: teal)[CELL, THERMAL, CHARGING]
-      #table(
-        columns: (auto, 1fr, auto),
-        align: center,
-        stroke: none,
-        inset: (x: 8pt, y: 3.5pt),
-        table.hline(stroke: 0.6pt + ink),
-        table.header([*Sym.*], [*Meaning*], [*Unit*]),
-        table.hline(stroke: 0.3pt + rule),
-        [$R_1$], [polarisation resistance], [Ω],
-        [$C_1$], [RC capacitance], [F],
-        [$τ$], [RC time constant], [s],
-        [$U_"oc"$], [open-circuit voltage], [V],
-        [$v_"RC"$], [polarisation voltage], [V],
-        [$Q$], [heat], [J],
-        [$c_p$], [specific heat], [J/(kg·K)],
-        [$Delta T$], [temperature rise], [K],
-        [$I_"bleed"$], [bleed current], [A],
-        [$R_"bleed"$], [bleed resistor], [Ω],
-        [$Q_"bleed"$], [bled charge], [Ah],
-        [$Delta "SoC"$], [SoC imbalance], [–],
-        [$P_"avg"$], [average DC power], [kW],
-        [$t_"stop"$], [charge time], [min],
-        [$E_"stop"$], [energy added], [kWh],
-      )
-    ],
-    [
-      #block(fill: paper, stroke: 0.5pt + rule, inset: 12pt, radius: 2pt)[
-        #text(size: 9pt, weight: "bold", fill: teal)[CONSTANTS AND CONVENTIONS]
-        #v(0.4em)
-        #text(size: 10.5pt)[
-          $m = 1600$ kg · $C_d = 0.34$ · $A = 2.56$ m² \
-          $mu = 0.010$ · $rho = 1.2$ kg/m³ · $g = 9.81$ m/s² \
-          $eta_T = 0.98$ · $eta_M = 0.95$ · $eta_"PC" = 0.98$ \
-          $eta = 0.98 × 0.95 × 0.98 = 0.9124$ \
-          $I > 0$ discharge · $I < 0$ charge · $P > 0$ discharge
-        ]
-      ]
-    ],
-  )
-  #src([Sign convention: discharge-positive current and power. All symbols follow the workbook; units are SI unless stated.])
+#sltop([Technical Appendix — Calculation Trail (4/4)])[
+  #sheettag[UNIT 3 · 11_Inverter + 12_PWM + 13_Losses + 14_dq_Model + 15_Envelope + 16_MIDC]
+  #set text(size: 9.3pt)
+  #trail((
+    ([Nom / min $V_"LL,rms"$], [400 / √2 ; 272.5 / √2], [282.8 V / 192.7 V]),
+    ([Inverter $P_"out"$], [126 / 0.95], [132.63 kW]),
+    ([Worst $I_"rms"$ / $hat(I)$], [132,632 / (√3 × 192.69 × 0.88) ; √2 × 451.6], [451.6 A / 638.7 A]),
+    ([Device V / I rating], [457.8 × 1.4 ; 638.7 × 1.25], [640.9 V / 798.3 A]),
+    ([SPWM $V_"ab1"$ ($m=0.9$)], [(√3 / 2) × 0.9 × 400], [311.8 V peak]),
+    ([Peak-power $hat(I)$ ($m=1$)], [√2 × 132,632 / (√3 × 244.95 × 0.88)], [502.39 A]),
+    ([Peak / 80 km/h inv. loss], [725.95 + 352.96 + 1,268.68 ; 63.58 + 2.62 + 109.67], [2,347.6 W (98.26%) / 175.9 W (98.25%)]),
+    ([3,000 rpm $T_"mag" + T_"rel"$], [1.5×4×0.07206×216.5 + 1.5×4×(−100µH)×(−125)×216.5], [93.61 + 16.24 = 109.85 N·m]),
+    ([Model base speed], [126,000 / (254.90 × 2π / 60)], [4,720.4 rpm (59.5 km/h)]),
+    ([U3 MIDC Wh/km & range], [107.68 Wh/km (+1.67%) ; 48.83 / 107.68 × 1000], [107.68 Wh/km / 453.47 km]),
+  ))
 ]
