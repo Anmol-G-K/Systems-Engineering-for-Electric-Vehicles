@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kia Syros EV — SCADA Digital Twin</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top SCADA Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">SCADA TWIN</span>
+        <div>
+          <div class="brand-title">Kia Syros EV — High-Fidelity Powertrain Control</div>
+          <div class="brand-sub" id="modelSubtitle">SyrosEV_HighFidelity.slx · 109S2P · 126 kW PMSM · 2-Level IGBT</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill idle" id="statusPill">
+          <span class="led"></span>
+          <span id="statusText">IDLE</span>
+        </div>
+        <button class="btn" id="btnOpenModel" title="Open Simulink Model">Open .slx</button>
+        <button class="btn" id="btnExport" title="Export CSV + PNG Figures">Export</button>
+        <button class="btn btn-danger" id="btnStop" disabled title="Stop Running Simulation">&#9632; Stop</button>
+        <button class="btn btn-primary" id="btnRun">&#9654; Run Simulation</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Control Sidebar -->
+      <aside class="sidebar">
+        <div class="ctrl-group">
+          <div class="ctrl-title">1. Simulation Profile</div>
+          <div class="field">
+            <label>Preset</label>
+            <select id="presetSelect">
+              <option value="reduced30" selected>Reduced MIDC (30 s · 1 kHz / 100 µs)</option>
+              <option value="reduced120">Reduced MIDC (120 s · 1 kHz / 100 µs)</option>
+              <option value="full1180">Full High-Fidelity (1180 s · 10 kHz / 5 µs)</option>
+              <option value="step15">Constant Speed Step (5 s · 1 kHz · Live)</option>
+              <option value="custom">Custom Parameters</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Stop Time (s)</label>
+              <input type="number" id="stopTime" value="30" min="0.1" max="1180" step="1" />
+            </div>
+            <div class="field">
+              <label>Sim Mode</label>
+              <select id="simMode">
+                <option value="normal" selected>Normal (Live SCADA)</option>
+                <option value="accelerator">Accelerator (Fast)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-title">2. Drive Cycle / Speed Ref</div>
+          <div class="field">
+            <label>MIDC_Test Switch</label>
+            <div class="segmented">
+              <button type="button" id="btnModeMIDC" class="active">MIDC Cycle</button>
+              <button type="button" id="btnModeConst">Constant Speed</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Constant Speed (m/s) <span class="val" id="constSpeedVal">15.0 m/s (54 km/h)</span></label>
+            <input type="range" id="constSpeed" min="0" max="50" step="0.5" value="15" disabled />
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-title">3. Inverter &amp; PWM</div>
+          <div class="field-row">
+            <div class="field">
+              <label>PWM f_sw (Hz)</label>
+              <input type="number" id="fswHz" value="1000" min="500" max="20000" step="500" />
+            </div>
+            <div class="field">
+              <label>Step Ts (µs)</label>
+              <input type="number" id="tsUs" value="100" min="2" max="200" step="5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-title">4. Vehicle &amp; Battery Plant</div>
+          <div class="field">
+            <label>Initial SOC (%) <span class="val" id="socVal">90%</span></label>
+            <input type="range" id="soc0" min="15" max="100" step="1" value="90" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Mass (kg)</label>
+              <input type="number" id="massKg" value="1600" min="1000" max="2500" step="25" />
+            </div>
+            <div class="field">
+              <label>Aero Cd</label>
+              <input type="number" id="cdVal" value="0.34" min="0.20" max="0.55" step="0.01" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Ambient Temp (°C) <span class="val" id="ambVal">25 °C</span></label>
+            <input type="range" id="ambientC" min="0" max="50" step="1" value="25" />
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main SCADA Area -->
+      <main class="main-area">
+        <!-- 8 Live KPI Cards -->
+        <section class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">Distance</div>
+            <div class="kpi-value" id="kpiDist">—</div>
+            <div class="kpi-sub">km</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Consumption</div>
+            <div class="kpi-value" id="kpiWhKm">—</div>
+            <div class="kpi-sub">Wh/km</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Final SOC</div>
+            <div class="kpi-value" id="kpiSoc">—</div>
+            <div class="kpi-sub">%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Pack Voltage</div>
+            <div class="kpi-value" id="kpiVolt">—</div>
+            <div class="kpi-sub" id="kpiVoltSub">min / max V</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Peak Current</div>
+            <div class="kpi-value" id="kpiCurr">—</div>
+            <div class="kpi-sub">A</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Peak Torque</div>
+            <div class="kpi-value" id="kpiTrq">—</div>
+            <div class="kpi-sub">N·m</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Max Motor</div>
+            <div class="kpi-value" id="kpiRpm">—</div>
+            <div class="kpi-sub">rpm</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Max Temp / Wall</div>
+            <div class="kpi-value" id="kpiTemp">—</div>
+            <div class="kpi-sub" id="kpiWall">— s wall</div>
+          </div>
+        </section>
+
+        <!-- View Tabs -->
+        <nav class="tabs">
+          <button class="tab-btn active" data-tab="overview">SCADA Overview &amp; Mimic</button>
+          <button class="tab-btn" data-tab="drivetrain">Drivetrain &amp; FOC</button>
+          <button class="tab-btn" data-tab="battery">Battery &amp; Thermal</button>
+          <button class="tab-btn" data-tab="logs">Event Log &amp; Parameters</button>
+        </nav>
+
+        <!-- Tab 1: Overview & Mimic -->
+        <section class="tab-content active" id="tab-overview">
+          <div class="mimic-card">
+            <div class="mimic-header">
+              <h3>Powertrain SCADA Mimic (Click block to inspect in Simulink)</h3>
+              <span class="mimic-hint" id="mimicSummary">Ready</span>
+            </div>
+            <div class="mimic-flow">
+              <div class="mimic-node" data-block="BatteryPack">
+                <div class="n-title">BatteryPack</div>
+                <div class="n-val" id="mimicBatt">398.6 V · 90%</div>
+              </div>
+              <div class="mimic-arrow">&#8594;</div>
+              <div class="mimic-node" data-block="DCLink">
+                <div class="n-title">DCLink Cap</div>
+                <div class="n-val">1000 µF</div>
+              </div>
+              <div class="mimic-arrow">&#8594;</div>
+              <div class="mimic-node" data-block="Converter">
+                <div class="n-title">IGBT Converter</div>
+                <div class="n-val" id="mimicInv">1000 Hz · 2-Lvl</div>
+              </div>
+              <div class="mimic-arrow">&#8594;</div>
+              <div class="mimic-node" data-block="PMSM">
+                <div class="n-title">PMSM (p=4)</div>
+                <div class="n-val" id="mimicMot">0 N·m · 0 rpm</div>
+              </div>
+              <div class="mimic-arrow">&#8594;</div>
+              <div class="mimic-node" data-block="SpeedControl">
+                <div class="n-title">Gear 10:1 + PI</div>
+                <div class="n-val" id="mimicCtrl">MIDC Ref</div>
+              </div>
+              <div class="mimic-arrow">&#8594;</div>
+              <div class="mimic-node" data-block="Telemetry">
+                <div class="n-title">Vehicle &amp; Log</div>
+                <div class="n-val" id="mimicVeh">0.00 km</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid-2x2">
+            <div class="chart-card">
+              <div class="chart-head">
+                <span class="chart-title">Vehicle Speed vs Reference (m/s)</span>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#00d4ff"></span>Ref</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>Vehicle</span>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap"><canvas id="chOvSpeed" class="scada-chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head">
+                <span class="chart-title">Motor Torque Command (N·m)</span>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>Torque</span>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap"><canvas id="chOvTorque" class="scada-chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head">
+                <span class="chart-title">Pack Voltage (V) &amp; Current (A)</span>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#38bdf8"></span>Voltage</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>Current</span>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap"><canvas id="chOvBatt" class="scada-chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head">
+                <span class="chart-title">State of Charge (%) &amp; Temp (°C)</span>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>SOC %</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span>Temp °C</span>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap"><canvas id="chOvThermal" class="scada-chart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Drivetrain & FOC -->
+        <section class="tab-content" id="tab-drivetrain">
+          <div class="charts-grid-2x2-tall">
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-title">Vehicle Speed vs MIDC Reference (km/h)</span></div>
+              <div class="chart-canvas-wrap"><canvas id="chDrvSpeed" class="scada-chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-title">Motor Speed (rpm)</span></div>
+              <div class="chart-canvas-wrap"><canvas id="chDrvRpm" class="scada-chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-title">Motor Torque Command (N·m)</span></div>
+              <div class="chart-canvas-wrap"><canvas id="chDrvTorque" class="scada-chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-title">Cumulative Distance (km)</span></div>
+              <div class="chart-canvas-wrap"><canvas id="chDrvDist" class="scada-chart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Battery & Thermal -->
+        <section class="tab-content" id="tab-battery">
+          <div class="charts-grid-2x2-tall">
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-title">Pack Terminal Voltage (V)</span></div>
+              <div class="chart-canvas-wrap"><canvas id="chBatVolt" class="scada-chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-title">Pack Discharge Current (A)</span></div>
+              <div class="chart-canvas-wrap"><canvas id="chBatCurr" class="scada-chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-title">DC Power (kW) &amp; Pack Heat (W)</span></div>
+              <div class="chart-canvas-wrap"><canvas id="chBatPower" class="scada-chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-title">Pack Temperature (°C)</span></div>
+              <div class="chart-canvas-wrap"><canvas id="chBatTemp" class="scada-chart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Event Log & Parameters -->
+        <section class="tab-content" id="tab-logs">
+          <div class="split-2">
+            <div class="table-card">
+              <h3>SCADA Event &amp; Simulation Log</h3>
+              <div class="log-box" id="logBox">Initializing SCADA interface...</div>
+            </div>
+            <div class="table-card">
+              <h3>Active Plant &amp; Model Parameters</h3>
+              <table class="scada-table" id="paramTable">
+                <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="tooltip" id="chartTooltip"></div>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
