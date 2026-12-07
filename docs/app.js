@@ -458,15 +458,23 @@
 
     const sections = $$("main section[id]");
     const links = $$(".site-nav a");
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          links.forEach(link => link.classList.toggle("is-active", link.getAttribute("href") === `#${entry.target.id}`));
-        });
-      }, { rootMargin: "-20% 0px -70% 0px", threshold: 0 });
-      sections.forEach(section => observer.observe(section));
-    }
+    const updateActive = () => {
+      const probe = window.innerHeight * 0.32;
+      let current = "";
+      for (const section of sections) {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= probe && rect.bottom > probe) current = section.id;
+      }
+      if (!current) {
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= probe) current = section.id;
+        }
+      }
+      links.forEach(link => link.classList.toggle("is-active", link.getAttribute("href") === `#${current}`));
+    };
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive);
+    updateActive();
   }
 
   function setupCopy() {
