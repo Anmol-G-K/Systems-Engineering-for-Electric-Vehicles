@@ -66,6 +66,11 @@
     liveSpeed: $("#liveSpeed"),
     liveSoc: $("#liveSoc"),
     liveTorque: $("#liveTorque"),
+    liveVoltage: $("#liveVoltage"),
+    wheelRear: $("#wheelRear"),
+    wheelFront: $("#wheelFront"),
+    brakeLight: $(".brake-light"),
+    roadStripes: $("#roadStripes"),
     kpis: {
       distance: $("#kpiDistance"),
       energy: $("#kpiEnergy"),
@@ -136,7 +141,7 @@
   }
 
   function simulate(p) {
-    const dt = 0.02;
+    const dt = 0.01;
     const target = p.targetKmh / 3.6;
     const maxT = state.scenario === "range" ? 120 : state.scenario === "launch" ? 28 : 30;
     let t = 0;
@@ -163,7 +168,7 @@
       samples.voltage.push(round(voltage));
       samples.power.push(round(powerW / 1000));
       samples.temp.push(round(tempC));
-      samples.distance.push(round(distance * 1000));
+      samples.distance.push(round(distance));
       nextSample += 0.1;
     }
 
@@ -183,7 +188,8 @@
       }
 
       const omega = v > 0.01 ? (v / p.wheelR) * p.gear : 0;
-      const available = v < 0.5 ? p.Tmax : Math.min(p.Tmax, p.Pmax / Math.max(omega, 1));
+      const socScale = clamp((soc - 0.1) / 0.25, 0.35, 1);
+      const available = (v < 0.5 ? p.Tmax : Math.min(p.Tmax, p.Pmax / Math.max(omega, 1))) * socScale;
       const torque = clamp(lastTorque, -p.Tmax, available);
       lastTorque = torque;
 
@@ -280,11 +286,17 @@
     dom.liveSoc.textContent = soc.toFixed(1);
     dom.liveTorque.textContent = Math.round(torque);
     dom.status.innerHTML = `<span class="status-dot is-live"></span> ${state.playing ? "RUNNING" : "COMPLETE"}`;
+    if (dom.liveVoltage) dom.liveVoltage.textContent = samples.voltage[i].toFixed(0);
+    if (dom.brakeLight) dom.brakeLight.setAttribute("fill", torque < -2 ? "#ff4b3e" : "#c94a3f");
 
     const progress = samples.t.length > 1 ? i / (samples.t.length - 1) : 0;
     const carWidth = dom.car.getBoundingClientRect().width;
-    const maxX = Math.max(0, dom.road.clientWidth - carWidth - 30);
+    const maxX = Math.max(0, dom.road.clientWidth - carWidth - 48);
     dom.car.style.transform = `translateX(${progress * maxX}px)`;
+    const wheelAngle = ((samples.distance[i] / (2 * Math.PI * state.sim.params.wheelR)) * 360) % 360;
+    if (dom.wheelRear) dom.wheelRear.style.transform = `rotate(${wheelAngle}deg)`;
+    if (dom.wheelFront) dom.wheelFront.style.transform = `rotate(${wheelAngle}deg)`;
+    if (dom.roadStripes) dom.roadStripes.style.backgroundPositionX = `${-samples.distance[i] * 12}px`;
     drawCharts();
   }
 
@@ -439,6 +451,11 @@
     dom.liveSpeed.textContent = "0";
     dom.liveSoc.textContent = dom.soc.value;
     dom.liveTorque.textContent = "0";
+    if (dom.liveVoltage) dom.liveVoltage.textContent = "399";
+    if (dom.wheelRear) dom.wheelRear.style.transform = "rotate(0deg)";
+    if (dom.wheelFront) dom.wheelFront.style.transform = "rotate(0deg)";
+    if (dom.roadStripes) dom.roadStripes.style.backgroundPositionX = "0px";
+    if (dom.brakeLight) dom.brakeLight.setAttribute("fill", "#c94a3f");
     dom.car.style.transform = "translateX(0)";
     Object.values(dom.kpis).forEach(el => { el.textContent = "—"; });
     Object.values(dom.features).forEach(el => { el.textContent = "—"; });

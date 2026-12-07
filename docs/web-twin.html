@@ -94,30 +94,77 @@
             <button class="button button-primary" id="runSim">Run scenario <span aria-hidden="true">▶</span></button>
             <button class="button button-outline-dark" id="resetSim">Reset</button>
           </div>
-          <p class="sim-note">50 ms integration step. Low-fidelity model, not the switched Simscape run.</p>
+          <p class="sim-note">10 ms integration step. Low-fidelity model, not the switched Simscape run.</p>
         </aside>
 
         <div class="sim-main">
           <div class="sim-stage reveal" id="simStage">
             <div class="sim-stage-top"><span>KIA SYROS EV · WEB TWIN</span><span id="simStatus"><span class="status-dot"></span> READY</span></div>
             <div class="sim-road" id="simRoad">
-              <div class="road-far"></div>
-              <div class="road-line"></div>
-              <svg class="twin-car" id="twinCar" viewBox="0 0 220 86" role="img" aria-label="Stylised Kia Syros EV moving on a road">
-                <path d="M15 58c8-12 23-16 39-17l20-13c12-8 26-11 42-10l35 3c17 2 28 8 35 18l9 10c5 6 7 10 7 15H12c0-6 1-9 3-16z" fill="#f1e6d3"/>
-                <path d="M79 41l18-11c10-6 21-8 33-8l22 2c8 1 14 4 19 9l12 12-58 2z" fill="#173847"/>
-                <path d="M96 39l13-7 22-2 11 1 9 8z" fill="#cfe7e1"/>
-                <path d="M153 38l24 1 15 11-29 1z" fill="#244b59"/>
-                <circle cx="55" cy="66" r="15" fill="#071d2b"/><circle cx="55" cy="66" r="8" fill="#30454d"/><circle cx="55" cy="66" r="3" fill="#f1e6d3"/>
-                <circle cx="174" cy="66" r="15" fill="#071d2b"/><circle cx="174" cy="66" r="8" fill="#30454d"/><circle cx="174" cy="66" r="3" fill="#f1e6d3"/>
-                <path d="M199 47l10 4" stroke="#ed6a36" stroke-width="3" stroke-linecap="round"/>
+              <svg class="road-scene" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sceneSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#dff2ed"/>
+                    <stop offset="1" stop-color="#f2ead9"/>
+                  </linearGradient>
+                  <linearGradient id="sceneRoad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#2d525b"/>
+                    <stop offset="1" stop-color="#153640"/>
+                  </linearGradient>
+                </defs>
+                <rect width="1000" height="240" fill="url(#sceneSky)"/>
+                <path d="M0 134C124 103 185 122 280 108s172-22 274-7 194 16 300-8 146-19 146-19v80H0z" fill="#c4ddd6" opacity=".8"/>
+                <path d="M0 146c120-24 220-15 330-21s206-2 300 8 216 6 370-17v65H0z" fill="#b6d0c9" opacity=".55"/>
+                <g fill="#8eb2ab" opacity=".55">
+                  <rect x="82" y="105" width="48" height="42" rx="2"/><rect x="137" y="90" width="31" height="57" rx="2"/><rect x="176" y="117" width="58" height="30" rx="2"/>
+                  <rect x="699" y="107" width="38" height="40" rx="2"/><rect x="744" y="93" width="55" height="54" rx="2"/><rect x="807" y="116" width="32" height="31" rx="2"/>
+                </g>
+                <path d="M0 148h1000v92H0z" fill="url(#sceneRoad)"/>
+                <path d="M0 153h1000" stroke="#9ebeb7" stroke-width="2" opacity=".6"/>
+                <path d="M0 177h1000" stroke="#52747a" stroke-width="1" opacity=".5"/>
+                <g fill="#f8f1e4" opacity=".7">
+                  <rect x="35" y="196" width="44" height="3" rx="1.5"/><rect x="115" y="196" width="44" height="3" rx="1.5"/><rect x="195" y="196" width="44" height="3" rx="1.5"/><rect x="275" y="196" width="44" height="3" rx="1.5"/><rect x="355" y="196" width="44" height="3" rx="1.5"/><rect x="435" y="196" width="44" height="3" rx="1.5"/><rect x="515" y="196" width="44" height="3" rx="1.5"/><rect x="595" y="196" width="44" height="3" rx="1.5"/><rect x="675" y="196" width="44" height="3" rx="1.5"/><rect x="755" y="196" width="44" height="3" rx="1.5"/><rect x="835" y="196" width="44" height="3" rx="1.5"/><rect x="915" y="196" width="44" height="3" rx="1.5"/>
+                </g>
+                <g stroke="#7fa49d" stroke-width="1" opacity=".45"><path d="M0 155v48M1000 155v48"/></g>
               </svg>
-              <div class="road-shine" aria-hidden="true"></div>
+              <div class="road-stripes" id="roadStripes" aria-hidden="true"></div>
+              <svg class="twin-car" id="twinCar" viewBox="0 0 320 120" role="img" aria-label="Right-facing stylised Kia Syros EV driving on a road">
+                <ellipse cx="161" cy="108" rx="135" ry="8" fill="#071d2b" opacity=".32"/>
+                <path d="M18 79c2-17 19-27 44-30l54-3 20-21c10-9 24-13 40-13h40c27 1 51 12 68 31l18 21c6 6 8 12 8 19l-12 9H31z" fill="#f1e6d3"/>
+                <path d="M130 46l17-20c8-8 19-11 33-11h36l27 28z" fill="#173847"/>
+                <path d="M151 42l13-14 13-2h15l10 16z" fill="#d7eee9" opacity=".92"/>
+                <path d="M206 42h24l19 13-13 2z" fill="#254b59"/>
+                <path d="M18 79c10 1 18 8 18 13M299 86c3 2 6 5 7 7" fill="none" stroke="#9d8b72" stroke-width="1.3" opacity=".75"/>
+                <path d="M126 49v35M209 44v42" fill="none" stroke="#b8a891" stroke-width="1.2" opacity=".65"/>
+                <path d="M290 62q11 4 18 10" fill="none" stroke="#ed6a36" stroke-width="5" stroke-linecap="round"/>
+                <path d="M286 72q9 1 15 4" fill="none" stroke="#f7bf99" stroke-width="2" stroke-linecap="round"/>
+                <rect class="brake-light" x="19" y="59" width="8" height="12" rx="2" fill="#c94a3f"/>
+                <circle cx="103" cy="62" r="3" fill="#0f9388" stroke="#0b6f69" stroke-width="1"/>
+                <path d="M245 43l13-7 3 6-12 5z" fill="#173847"/>
+                <g transform="translate(78 84)">
+                  <g class="wheel-spin" id="wheelRear">
+                    <circle r="26" fill="#071d2b"/><circle r="18" fill="#30454d"/><circle r="13" fill="#e8dfd0"/>
+                    <g stroke="#30454d" stroke-width="2"><path d="M-10 0H10M0-10V10M-7-7L7 7M7-7L-7 7"/></g>
+                    <circle r="5" fill="#071d2b"/>
+                  </g>
+                </g>
+                <g transform="translate(246 84)">
+                  <g class="wheel-spin" id="wheelFront">
+                    <circle r="26" fill="#071d2b"/><circle r="18" fill="#30454d"/><circle r="13" fill="#e8dfd0"/>
+                    <g stroke="#30454d" stroke-width="2"><path d="M-10 0H10M0-10V10M-7-7L7 7M7-7L-7 7"/></g>
+                    <circle r="5" fill="#071d2b"/>
+                  </g>
+                </g>
+                <circle cx="290" cy="62" r="17" fill="#ed6a36" opacity=".13"/>
+                <path d="M18 79h292" stroke="#ffffff" stroke-opacity=".3"/>
+              </svg>
             </div>
+
             <div class="sim-gauges">
               <div class="sim-gauge"><span class="gauge-label">SPEED</span><strong id="liveSpeed">0</strong><small>km/h</small></div>
               <div class="sim-gauge"><span class="gauge-label">SOC</span><strong id="liveSoc">90</strong><small>%</small></div>
               <div class="sim-gauge"><span class="gauge-label">TORQUE</span><strong id="liveTorque">0</strong><small>N·m</small></div>
+              <div class="sim-gauge"><span class="gauge-label">PACK</span><strong id="liveVoltage">399</strong><small>V</small></div>
             </div>
           </div>
 
@@ -152,7 +199,7 @@
         <p class="section-kicker">THE REDUCED MODEL</p>
         <div class="section-heading">
           <h2>Fast enough<br><em>to feel the car.</em></h2>
-          <p>This is a longitudinal, reduced-order model: mass, aero, rolling resistance, gear ratio, torque limits and pack energy. It is intentionally not a replacement for the switched Simulink model on the evidence page.</p>
+          <p>This is a longitudinal, reduced-order model: 10 ms integration, mass, aero, rolling resistance, gear ratio, power/torque limits, SOC-dependent torque, pack-resistance voltage droop, regen and thermal loss. It is intentionally not a replacement for the switched Simulink model on the evidence page.</p>
         </div>
       </div>
       <div class="web-about-grid reveal">

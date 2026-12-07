@@ -835,16 +835,21 @@ code {
 }
 .sim-stage-top { position: relative; z-index: 3; display: flex; justify-content: space-between; gap: 12px; padding: 14px 17px; color: #31545a; font-family: var(--mono); font-size: 8px; letter-spacing: .08em; }
 .sim-stage-top > span:last-child { display: inline-flex; align-items: center; gap: 7px; }
-.sim-road { position: relative; height: 214px; overflow: hidden; }
-.road-far { position: absolute; inset: 0 0 auto; height: 85px; background: linear-gradient(180deg, rgba(255,255,255,.2), transparent); }
-.road-far::before, .road-far::after { content: ""; position: absolute; bottom: 11px; width: 210px; height: 40px; border-radius: 50% 50% 0 0; background: #c8ddd6; opacity: .65; }
-.road-far::before { left: 5%; }
-.road-far::after { right: 7%; width: 290px; height: 55px; background: #b8d2cb; opacity: .45; }
-.road-line { position: absolute; left: 0; right: 0; bottom: 58px; height: 1px; background: rgba(7,29,43,.26); }
-.road-line::after { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 2px; background: repeating-linear-gradient(90deg, #f8f1e4 0 26px, transparent 26px 52px); opacity: .75; }
-.twin-car { position: absolute; z-index: 2; left: 4%; bottom: 26px; width: min(220px, 31%); height: auto; filter: drop-shadow(0 15px 8px rgba(4,24,30,.24)); will-change: transform; }
-.road-shine { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background: linear-gradient(180deg, #274950, #163741); }
-.sim-gauges { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgba(180,205,201,.2); background: #0b2836; color: var(--cream); }
+.sim-road { position: relative; height: 230px; overflow: hidden; background: #dfeee8; }
+.road-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.road-stripes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 38px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(248, 241, 228, .9) 0 26px, transparent 26px 52px);
+  opacity: .7;
+  will-change: background-position;
+}
+.twin-car { position: absolute; z-index: 2; left: 3%; bottom: 14px; width: min(290px, 38%); height: auto; filter: drop-shadow(0 16px 9px rgba(4, 24, 30, .24)); will-change: transform; }
+.wheel-spin { transform-box: fill-box; transform-origin: center; will-change: transform; }
+.sim-gauges { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(180,205,201,.2); background: #0b2836; color: var(--cream); }
 .sim-gauge { padding: 16px 19px 17px; border-right: 1px solid rgba(180,205,201,.15); }
 .sim-gauge:last-child { border-right: 0; }
 .gauge-label { display: block; color: #75928d; font-family: var(--mono); font-size: 8px; letter-spacing: .1em; }
@@ -907,6 +912,9 @@ code {
   .sim-kpi:nth-child(-n+4) { border-bottom: 1px solid var(--line); }
   .sim-gauge { padding: 13px 12px; }
   .sim-gauge strong { font-size: 27px; }
+  .sim-gauges { grid-template-columns: 1fr 1fr; }
+  .sim-gauge:nth-child(2) { border-right: 0; }
+  .sim-gauge:nth-child(-n+2) { border-bottom: 1px solid rgba(180,205,201,.15); }
   .sim-feature { padding: 14px 8px 14px 0; }
   .sim-feature + .sim-feature { padding-left: 8px; }
   .sim-feature strong { font-size: 18px; }
