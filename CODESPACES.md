@@ -96,7 +96,7 @@ The test:
 
 - initialises from `twin/high_fidelity_init.m`;
 - opens the saved `twin/SyrosEV_HighFidelity.slx`;
-- runs a **15 s** reduced segment at **1 kHz / 100 µs**, not the full 1,180 s cycle;
+- runs a **2 s** constant-speed step at **1 kHz / 100 µs**, not the full 1,180 s cycle;
 - leaves the saved model unmodified;
 - writes `live-results/live_test_*.mat`, a summary CSV and white-background figures.
 

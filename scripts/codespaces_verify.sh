@@ -43,6 +43,6 @@ fi
 
 echo "[ok] MATLAB found; checking licensed products"
 bash scripts/check_live_matlab.sh
-echo "[run] actual 15 s reduced Simulink model"
+echo "[run] actual 2 s constant-speed Simulink test"
 bash scripts/run_live_test.sh
 echo "[ok] actual model run completed; see live-results/"

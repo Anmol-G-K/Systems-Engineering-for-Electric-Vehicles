@@ -1,6 +1,7 @@
 %% live_simulink_test
 % Short, non-destructive live test for a licensed MATLAB/Simulink install.
-% Runs the saved model with a reduced 1 kHz / 100 us / 15 s configuration,
+% Runs the saved model with a reduced 1 kHz / 100 us / 2 s configuration,
+% using a 15 m/s constant-speed step so the test exercises the drive path.
 % writes a MAT file, CSV summary and white-background figures.
 %
 % Run from the repository root:
@@ -15,12 +16,13 @@ cd(root);
 addpath(fullfile(root,'twin'));
 
 runInfo = struct();
-runInfo.mode = 'live reduced test';
-runInfo.stopTime_s = 15;
+runInfo.mode = 'live constant-speed test';
+runInfo.stopTime_s = 2;
 runInfo.fsw_Hz = 1000;
 runInfo.Ts_s = 1e-4;
 runInfo.simulationMode = 'accelerator';
-runInfo.note = '15 s validation segment; saved model is not modified.';
+runInfo.driveSource = 'Constant 15 m/s';
+runInfo.note = '2 s constant-speed step; saved model is not modified.';
 runInfo.started = datestr(now,30);
 
 fprintf('Initialising Syros EV dependencies...\n');
@@ -52,6 +54,8 @@ in = in.setBlockParameter(pwmPath,'fsw',num2str(runInfo.fsw_Hz));
 in = in.setBlockParameter(pwmPath,'Ts',num2str(runInfo.Ts_s));
 in = in.setBlockParameter(zohPath,'SampleTime',num2str(runInfo.Ts_s));
 in = in.setBlockParameter(solverPath,'LocalSolverSampleTime',num2str(runInfo.Ts_s));
+in = in.setBlockParameter([model '/SpeedControl/MIDC_Test'],'sw','0');
+in = in.setBlockParameter([model '/SpeedControl/ZeroSpeed'],'Value','15');
 in = in.setVariable('fsw',runInfo.fsw_Hz);
 in = in.setVariable('Ts',runInfo.Ts_s);
 

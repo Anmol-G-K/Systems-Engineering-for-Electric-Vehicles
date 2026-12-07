@@ -349,7 +349,7 @@
             </li>
             <li>
               <span class="step-num">04</span>
-              <div><h3>Run the reduced live test</h3><p>Runs a 15 s switched model segment through the first acceleration, prints a KPI summary and writes plots and a MAT file to <code>live-results/</code>. Never launch the full 1,180 s run in a free Codespace.</p>
+              <div><h3>Run the live test</h3><p>Runs a 2 s constant-speed step through the switched model, prints a KPI summary and writes plots and a MAT file to <code>live-results/</code>. Never launch the full 1,180 s run in a free Codespace.</p>
                 <div class="code-row"><code>bash scripts/run_live_test.sh</code><button class="copy-button" data-copy="bash scripts/run_live_test.sh">Copy</button></div>
                 <div class="code-row code-row-muted"><code>matlab -batch "run('scripts/live_simulink_test.m')"</code><button class="copy-button" data-copy="matlab -batch &quot;run('scripts/live_simulink_test.m')&quot;">Copy</button></div>
               </div>

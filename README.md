@@ -38,7 +38,7 @@ bash scripts/check_live_matlab.sh
 bash scripts/run_live_test.sh
 ```
 
-The test runs a 15 s reduced segment, leaves the saved model unchanged, and writes `live-results/` (ignored by Git).
+The test runs a 2 s constant-speed step, leaves the saved model unchanged, and writes `live-results/` (ignored by Git).
 
 For the full Codespaces check, including the actual model run when MATLAB is available:
 
