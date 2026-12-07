@@ -33,6 +33,12 @@
   };
   const REGEN = { 0: 0, 1: 55, 2: 85, 3: 120, 4: 180 };
   const SCENARIO_LABEL = { launch: "LAUNCH", cruise: "CRUISE", grade: "GRADE", range: "RANGE" };
+  const SCENARIO_STATUS = {
+    launch: "LAUNCH · 0–100 TEST",
+    cruise: "CRUISE · 80 km/h STEP",
+    grade: "GRADE · 6% CLIMB",
+    range: "RANGE · 526 km ESTIMATE"
+  };
 
   const COLORS = {
     blue: "#2d74b8",
@@ -74,15 +80,13 @@
     run: $("#runSim"),
     reset: $("#resetSim"),
     status: $("#simStatus"),
+    scenarioChip: $("#scenarioChip"),
     road: $("#simRoad"),
     car: $("#twinCar"),
     liveSpeed: $("#liveSpeed"),
     liveSoc: $("#liveSoc"),
     liveTorque: $("#liveTorque"),
     liveVoltage: $("#liveVoltage"),
-    wheelRear: $("#wheelRear"),
-    wheelFront: $("#wheelFront"),
-    brakeLight: $(".brake-light"),
     roadStripes: $("#roadStripes"),
     kpis: {
       distance: $("#kpiDistance"),
@@ -93,10 +97,10 @@
       soc: $("#kpiSoc")
     },
     features: {
-      zero: $("#feature0100"),
-      range: $("#featureRange"),
-      top: $("#featureTop"),
-      grade: $("#featureGrade")
+      launch: $("#featureLaunch"),
+      cruise: $("#featureCruise"),
+      grade: $("#featureGrade"),
+      range: $("#featureRange")
     }
   };
 
@@ -110,6 +114,11 @@
   function setScenario(name) {
     state.scenario = name;
     dom.scenarios.forEach(button => button.classList.toggle("is-active", button.dataset.scenario === name));
+    if (dom.road) dom.road.dataset.scenario = name;
+    if (dom.scenarioChip) {
+      dom.scenarioChip.textContent = SCENARIO_LABEL[name] || "RUN";
+      dom.scenarioChip.className = `scenario-chip scenario-${name}`;
+    }
     if (name === "grade") {
       dom.target.value = "40";
       dom.grade.value = "6";
@@ -118,14 +127,23 @@
       dom.target.value = "80";
       dom.grade.value = "0";
     }
-    if (name === "launch") dom.grade.value = "0";
+    if (name === "launch") { dom.target.value = "100"; dom.grade.value = "0"; }
     const hints = {
-      launch: "Full throttle to 100 km/h; records the 0–100 time.",
-      cruise: "Speed step: 65% → selected cruise speed → 65%; regen visible on the way down.",
-      grade: "6% grade at 40 km/h; higher torque, current and consumption than cruise.",
-      range: "80 km/h steady for 60 s; range is extrapolated from measured consumption."
+      launch: "Drag-strip scene with checkered start and finish lines; full throttle to 100 km/h.",
+      cruise: "Highway scene with mile markers and an 80 km/h sign; speed steps 65% → 80 → 65%.",
+      grade: "Mountain scene with a 6% grade sign; 40 km/h climb with higher torque and current.",
+      range: "Long-range scene with distance markers and a charge station; 80 km/h steady for 60 s."
     };
     if (dom.hint) dom.hint.textContent = hints[name] || "";
+    const featureMap = {
+      launch: dom.features.launch,
+      cruise: dom.features.cruise,
+      grade: dom.features.grade,
+      range: dom.features.range
+    };
+    Object.values(dom.features).forEach(el => el?.closest(".sim-feature").classList.remove("is-active"));
+    featureMap[name]?.closest(".sim-feature").classList.add("is-active");
+    if (dom.status) dom.status.innerHTML = `<span class="status-dot"></span> ${SCENARIO_STATUS[name] || "READY"}`;
     updateControls();
   }
 
@@ -318,10 +336,10 @@
     dom.kpis.current.textContent = m.peakCurrent.toFixed(0);
     dom.kpis.torque.textContent = m.peakTorque.toFixed(0);
     dom.kpis.soc.textContent = (m.finalSoc * 100).toFixed(2);
-    dom.features.zero.textContent = m.zeroTo100 !== null ? `${m.zeroTo100.toFixed(1)} s` : "—";
-    dom.features.range.textContent = state.scenario === "range" && m.rangeKm ? `${m.rangeKm.toFixed(0)} km` : "—";
-    dom.features.top.textContent = `${m.topSpeedKmh.toFixed(0)} km/h`;
+    dom.features.launch.textContent = m.zeroTo100 !== null ? `${m.zeroTo100.toFixed(1)} s` : "—";
+    dom.features.cruise.textContent = state.scenario === "cruise" && m.consumption ? `${m.consumption.toFixed(0)} Wh/km` : "—";
     dom.features.grade.textContent = m.climbSpeedKmh !== null ? `${m.climbSpeedKmh.toFixed(0)} km/h` : "—";
+    dom.features.range.textContent = state.scenario === "range" && m.rangeKm ? `${m.rangeKm.toFixed(0)} km` : "—";
   }
 
   function renderFrame(index) {
@@ -335,18 +353,13 @@
     dom.liveSpeed.textContent = Math.round(speed);
     dom.liveSoc.textContent = soc.toFixed(1);
     dom.liveTorque.textContent = Math.round(torque);
-    const label = SCENARIO_LABEL[state.scenario] || "RUN";
+    const label = SCENARIO_STATUS[state.scenario] || "RUN";
     dom.status.innerHTML = `<span class="status-dot is-live"></span> ${state.playing ? `${label} · RUNNING` : `${label} · COMPLETE`}`;
     if (dom.liveVoltage) dom.liveVoltage.textContent = samples.voltage[i].toFixed(0);
-    if (dom.brakeLight) dom.brakeLight.setAttribute("fill", torque < -2 ? "#ff4b3e" : "#c94a3f");
-
     const progress = samples.t.length > 1 ? i / (samples.t.length - 1) : 0;
     const carWidth = dom.car.getBoundingClientRect().width;
     const maxX = Math.max(0, dom.road.clientWidth - carWidth - 100);
     dom.car.style.transform = `translateX(${progress * maxX}px)`;
-    const wheelAngle = ((samples.distance[i] / (2 * Math.PI * state.sim.params.wheelR)) * 360) % 360;
-    if (dom.wheelRear) dom.wheelRear.style.transform = `rotate(${wheelAngle}deg)`;
-    if (dom.wheelFront) dom.wheelFront.style.transform = `rotate(${wheelAngle}deg)`;
     if (dom.roadStripes) dom.roadStripes.style.backgroundPositionX = `${-samples.distance[i] * 12}px`;
     drawCharts();
   }
@@ -467,7 +480,8 @@
   function play(sim) {
     cancelAnimationFrame(state.raf);
     state.playing = true;
-    const duration = 3200;
+    const durations = { launch: 2600, cruise: 3600, grade: 4600, range: 6200 };
+    const duration = durations[state.scenario] || 3200;
     const start = performance.now();
     renderFrame(0);
     const tick = now => {
@@ -486,7 +500,8 @@
   function runScenario() {
     cancelAnimationFrame(state.raf);
     state.playing = false;
-    dom.status.innerHTML = `<span class="status-dot is-live"></span> RUNNING`;
+    const label = SCENARIO_STATUS[state.scenario] || "RUN";
+    dom.status.innerHTML = `<span class="status-dot is-live"></span> ${label} · RUNNING`;
     const sim = simulate(readParams());
     state.sim = sim;
     updateMetrics(sim);
@@ -498,15 +513,13 @@
     state.playing = false;
     state.sim = null;
     state.cursor = 0;
-    dom.status.innerHTML = `<span class="status-dot"></span> READY`;
+    const label = SCENARIO_STATUS[state.scenario] || "READY";
+    dom.status.innerHTML = `<span class="status-dot"></span> ${label}`;
     dom.liveSpeed.textContent = "0";
     dom.liveSoc.textContent = dom.soc.value;
     dom.liveTorque.textContent = "0";
     if (dom.liveVoltage) dom.liveVoltage.textContent = "399";
-    if (dom.wheelRear) dom.wheelRear.style.transform = "rotate(0deg)";
-    if (dom.wheelFront) dom.wheelFront.style.transform = "rotate(0deg)";
     if (dom.roadStripes) dom.roadStripes.style.backgroundPositionX = "0px";
-    if (dom.brakeLight) dom.brakeLight.setAttribute("fill", "#c94a3f");
     dom.car.style.transform = "translateX(0)";
     Object.values(dom.kpis).forEach(el => { el.textContent = "—"; });
     Object.values(dom.features).forEach(el => { el.textContent = "—"; });

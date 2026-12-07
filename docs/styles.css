@@ -836,15 +836,49 @@ code {
 .sim-stage {
   position: relative;
   overflow: hidden;
-  min-height: 360px;
   border: 1px solid var(--ink);
-  background: linear-gradient(180deg, #dcefe8 0%, #f5eedf 58%, #274950 58%, #163741 100%);
+  background: #0b161c;
   box-shadow: var(--shadow);
 }
-.sim-stage-top { position: relative; z-index: 3; display: flex; justify-content: space-between; gap: 12px; padding: 14px 17px; color: #31545a; font-family: var(--mono); font-size: 8px; letter-spacing: .08em; }
-.sim-stage-top > span:last-child { display: inline-flex; align-items: center; gap: 7px; }
-.sim-road { position: relative; height: 230px; overflow: hidden; background: #dfeee8; }
-.road-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sim-stage-top {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  color: #dcece8;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+  background: rgba(11, 22, 28, .85);
+  border-bottom: 1px solid rgba(180, 205, 201, .18);
+}
+.stage-right { display: inline-flex; align-items: center; gap: 10px; }
+.scenario-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  background: #0f9388;
+  color: #fff;
+}
+.scenario-chip.scenario-launch { background: #ed6a36; }
+.scenario-chip.scenario-cruise { background: #2d74b8; }
+.scenario-chip.scenario-grade { background: #7c5a3a; }
+.scenario-chip.scenario-range { background: #0f9388; }
+.sim-road { position: relative; height: 240px; overflow: hidden; background: #0b161c; }
+.road-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.sim-road[data-scenario="launch"] .scene-launch,
+.sim-road[data-scenario="cruise"] .scene-cruise,
+.sim-road[data-scenario="grade"] .scene-grade,
+.sim-road[data-scenario="range"] .scene-range { display: block; }
 .road-stripes {
   position: absolute;
   left: 0;
@@ -855,9 +889,27 @@ code {
   opacity: .7;
   will-change: background-position;
 }
-.twin-car { position: absolute; z-index: 2; left: 3%; bottom: 14px; width: min(290px, 38%); height: auto; filter: drop-shadow(0 16px 9px rgba(4, 24, 30, .24)); will-change: transform; }
-.wheel-spin { transform-box: fill-box; transform-origin: center; will-change: transform; }
-.drive-direction { position: absolute; z-index: 3; left: 18px; bottom: 9px; color: #dcece8; opacity: .75; font-family: var(--mono); font-size: 8px; letter-spacing: .14em; }
+.twin-car {
+  position: absolute;
+  z-index: 5;
+  left: 3%;
+  bottom: 8px;
+  width: min(360px, 42%);
+  height: auto;
+  filter: drop-shadow(0 14px 10px rgba(4, 24, 30, .38));
+  will-change: transform;
+}
+.drive-direction {
+  position: absolute;
+  z-index: 6;
+  left: 18px;
+  bottom: 10px;
+  color: #dcece8;
+  opacity: .8;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .14em;
+}
 .drive-direction span { color: var(--orange-soft); font-size: 13px; }
 .sim-gauges { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(180,205,201,.2); background: #0b2836; color: var(--cream); }
 .sim-gauge { padding: 16px 19px 17px; border-right: 1px solid rgba(180,205,201,.15); }
@@ -878,9 +930,10 @@ code {
 .sim-chart-frame { height: 160px; padding: 4px 9px 8px; }
 .sim-chart-frame canvas { display: block; width: 100%; height: 100%; }
 .sim-feature-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
-.sim-feature { padding: 16px 15px 17px 0; border-right: 1px solid var(--line); }
+.sim-feature { min-width: 0; padding: 16px 15px 17px 0; border-right: 1px solid var(--line); }
 .sim-feature + .sim-feature { padding-left: 15px; }
 .sim-feature:last-child { border-right: 0; }
+.sim-feature.is-active { background: rgba(15, 147, 136, .08); box-shadow: inset 3px 0 0 #0f9388; }
 .feature-label { display: block; color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .sim-feature strong { display: block; margin-top: 8px; font: 400 22px/1 var(--serif); }
 .sim-feature small { color: var(--muted); font-size: 8px; }

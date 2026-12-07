@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071d2b">
-  <meta name="description" content="Low-fidelity interactive Kia Syros EV digital twin: launch, cruise, grade and range simulations in the browser.">
+  <meta name="description" content="Low-fidelity interactive Kia Syros EV digital twin with an official right-facing car image and distinct launch, cruise, grade and range scenes.">
   <link rel="canonical" href="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/web-twin.html">
   <title>Web twin — low-fidelity Kia Syros EV simulation</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -37,7 +37,7 @@
         <div class="page-hero-grid">
           <div>
             <h1>Drive the idea.<br><em>Before the exact run.</em></h1>
-            <p>A reduced-order longitudinal twin that runs in this browser. Change the scenario, speed, grade and vehicle state; the car accelerates, climbs, consumes energy and recovers under regen.</p>
+            <p>A reduced-order longitudinal twin that runs in this browser. Switch between a drag-strip launch, a highway cruise, a mountain grade and a long-range run; each scenario has its own scene, and the car is an official Kia Syros image facing the direction of travel.</p>
             <div class="hero-actions">
               <a class="button button-primary" href="#simulator">Open the simulator <span aria-hidden="true">↓</span></a>
               <a class="button button-quiet" href="evidence.html">See the exact evidence <span aria-hidden="true">↗</span></a>
@@ -127,85 +127,103 @@
 
         <div class="sim-main">
           <div class="sim-stage reveal" id="simStage">
-            <div class="sim-stage-top"><span>KIA SYROS EV · WEB TWIN</span><span id="simStatus"><span class="status-dot"></span> READY</span></div>
-            <div class="sim-road" id="simRoad">
-              <svg class="road-scene" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+            <div class="sim-stage-top">
+              <span>KIA SYROS EV · WEB TWIN</span>
+              <span class="stage-right">
+                <span class="scenario-chip scenario-launch" id="scenarioChip">LAUNCH</span>
+                <span id="simStatus"><span class="status-dot"></span> READY</span>
+              </span>
+            </div>
+            <div class="sim-road" id="simRoad" data-scenario="launch">
+              <svg class="road-scene scene-launch" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
-                  <linearGradient id="sceneSky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#dff2ed"/>
-                    <stop offset="1" stop-color="#f2ead9"/>
+                  <linearGradient id="launchSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#0b161c"/>
+                    <stop offset="1" stop-color="#16262e"/>
                   </linearGradient>
-                  <linearGradient id="sceneRoad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#2d525b"/>
-                    <stop offset="1" stop-color="#153640"/>
+                  <linearGradient id="launchRoad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#1d2a31"/>
+                    <stop offset="1" stop-color="#0e151a"/>
                   </linearGradient>
                 </defs>
-                <rect width="1000" height="240" fill="url(#sceneSky)"/>
-                <path d="M0 134C124 103 185 122 280 108s172-22 274-7 194 16 300-8 146-19 146-19v80H0z" fill="#c4ddd6" opacity=".8"/>
-                <path d="M0 146c120-24 220-15 330-21s206-2 300 8 216 6 370-17v65H0z" fill="#b6d0c9" opacity=".55"/>
-                <g fill="#8eb2ab" opacity=".55">
-                  <rect x="82" y="105" width="48" height="42" rx="2"/><rect x="137" y="90" width="31" height="57" rx="2"/><rect x="176" y="117" width="58" height="30" rx="2"/>
-                  <rect x="699" y="107" width="38" height="40" rx="2"/><rect x="744" y="93" width="55" height="54" rx="2"/><rect x="807" y="116" width="32" height="31" rx="2"/>
+                <rect width="1000" height="240" fill="url(#launchSky)"/>
+                <g fill="#1c2b33" opacity=".8">
+                  <rect x="40" y="82" width="80" height="58"/><rect x="128" y="58" width="58" height="82"/><rect x="196" y="94" width="96" height="46"/>
+                  <rect x="700" y="66" width="86" height="74"/><rect x="796" y="92" width="70" height="48"/>
                 </g>
-                <path d="M0 148h1000v92H0z" fill="url(#sceneRoad)"/>
-                <path d="M0 153h1000" stroke="#9ebeb7" stroke-width="2" opacity=".6"/>
-                <path d="M0 177h1000" stroke="#52747a" stroke-width="1" opacity=".5"/>
-                <g fill="#f8f1e4" opacity=".7">
-                  <rect x="35" y="196" width="44" height="3" rx="1.5"/><rect x="115" y="196" width="44" height="3" rx="1.5"/><rect x="195" y="196" width="44" height="3" rx="1.5"/><rect x="275" y="196" width="44" height="3" rx="1.5"/><rect x="355" y="196" width="44" height="3" rx="1.5"/><rect x="435" y="196" width="44" height="3" rx="1.5"/><rect x="515" y="196" width="44" height="3" rx="1.5"/><rect x="595" y="196" width="44" height="3" rx="1.5"/><rect x="675" y="196" width="44" height="3" rx="1.5"/><rect x="755" y="196" width="44" height="3" rx="1.5"/><rect x="835" y="196" width="44" height="3" rx="1.5"/><rect x="915" y="196" width="44" height="3" rx="1.5"/>
+                <rect y="140" width="1000" height="100" fill="url(#launchRoad)"/>
+                <g>
+                  <rect x="86" y="146" width="10" height="94" fill="#f8f1e4"/><rect x="102" y="146" width="10" height="94" fill="#0b161c"/><rect x="118" y="146" width="10" height="94" fill="#f8f1e4"/><rect x="134" y="146" width="10" height="94" fill="#0b161c"/>
+                  <rect x="864" y="146" width="10" height="94" fill="#f8f1e4"/><rect x="880" y="146" width="10" height="94" fill="#0b161c"/><rect x="896" y="146" width="10" height="94" fill="#f8f1e4"/><rect x="912" y="146" width="10" height="94" fill="#0b161c"/>
                 </g>
-                <g stroke="#7fa49d" stroke-width="1" opacity=".45"><path d="M0 155v48M1000 155v48"/></g>
+                <rect x="20" y="18" width="170" height="48" rx="24" fill="#ed6a36"/>
+                <text x="105" y="50" text-anchor="middle" fill="#fff" font-family="inherit" font-size="30" font-weight="800" letter-spacing="1">0–100 km/h</text>
+              </svg>
+              <svg class="road-scene scene-cruise" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="cruiseSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#cfe3ea"/>
+                    <stop offset="1" stop-color="#eaf1f2"/>
+                  </linearGradient>
+                  <linearGradient id="cruiseRoad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#2f3f47"/>
+                    <stop offset="1" stop-color="#1a262c"/>
+                  </linearGradient>
+                </defs>
+                <rect width="1000" height="240" fill="url(#cruiseSky)"/>
+                <g fill="#ffffff" opacity=".75">
+                  <ellipse cx="180" cy="52" rx="70" ry="18"/><ellipse cx="330" cy="38" rx="52" ry="14"/><ellipse cx="700" cy="56" rx="88" ry="20"/>
+                </g>
+                <rect y="140" width="1000" height="100" fill="url(#cruiseRoad)"/>
+                <line x1="0" y1="170" x2="1000" y2="170" stroke="#f8f1e4" stroke-width="3" opacity=".7"/>
+                <g fill="#f8f1e4">
+                  <rect x="100" y="184" width="4" height="16"/><rect x="300" y="184" width="4" height="16"/><rect x="500" y="184" width="4" height="16"/><rect x="700" y="184" width="4" height="16"/><rect x="900" y="184" width="4" height="16"/>
+                </g>
+                <circle cx="64" cy="60" r="38" fill="#fff" stroke="#ed6a36" stroke-width="5"/>
+                <text x="64" y="72" text-anchor="middle" fill="#10212b" font-family="inherit" font-size="34" font-weight="800">80</text>
+              </svg>
+              <svg class="road-scene scene-grade" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gradeSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#f6e4c8"/>
+                    <stop offset="1" stop-color="#e4c9a8"/>
+                  </linearGradient>
+                  <linearGradient id="gradeRoad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3a3227"/>
+                    <stop offset="1" stop-color="#221c14"/>
+                  </linearGradient>
+                </defs>
+                <rect width="1000" height="240" fill="url(#gradeSky)"/>
+                <path d="M0 140 L120 70 L220 120 L320 50 L420 110 L520 70 L620 120 L720 60 L820 110 L920 70 L1000 130 L1000 140 Z" fill="#7d6a4f" opacity=".85"/>
+                <rect y="140" width="1000" height="100" fill="url(#gradeRoad)"/>
+                <line x1="0" y1="170" x2="1000" y2="170" stroke="#f8f1e4" stroke-width="3" opacity=".6"/>
+                <rect x="24" y="18" width="170" height="48" rx="24" fill="#7c5a3a"/>
+                <text x="109" y="50" text-anchor="middle" fill="#fff" font-family="inherit" font-size="30" font-weight="800" letter-spacing="1">6% GRADE</text>
+              </svg>
+              <svg class="road-scene scene-range" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="rangeSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#bfe4e0"/>
+                    <stop offset="1" stop-color="#d9f0ea"/>
+                  </linearGradient>
+                  <linearGradient id="rangeRoad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#1f2d33"/>
+                    <stop offset="1" stop-color="#0e151a"/>
+                  </linearGradient>
+                </defs>
+                <rect width="1000" height="240" fill="url(#rangeSky)"/>
+                <rect y="140" width="1000" height="100" fill="url(#rangeRoad)"/>
+                <line x1="0" y1="170" x2="1000" y2="170" stroke="#f8f1e4" stroke-width="3" opacity=".7"/>
+                <g fill="#f8f1e4">
+                  <rect x="100" y="184" width="4" height="16"/><rect x="300" y="184" width="4" height="16"/><rect x="500" y="184" width="4" height="16"/><rect x="700" y="184" width="4" height="16"/><rect x="900" y="184" width="4" height="16"/>
+                </g>
+                <rect x="24" y="18" width="170" height="48" rx="24" fill="#0f9388"/>
+                <text x="109" y="50" text-anchor="middle" fill="#fff" font-family="inherit" font-size="30" font-weight="800" letter-spacing="1">526 km</text>
+                <rect x="920" y="108" width="56" height="32" rx="6" fill="#0f9388"/>
+                <text x="948" y="130" text-anchor="middle" fill="#fff" font-family="inherit" font-size="20" font-weight="800">⚡</text>
               </svg>
               <div class="road-stripes" id="roadStripes" aria-hidden="true"></div>
-              <svg class="twin-car" id="twinCar" viewBox="0 0 340 120" role="img" aria-label="Right-facing Kia Syros EV with headlights on the right, red tail lamp on the left and rotating wheels">
-                <defs>
-                  <linearGradient id="carPaint" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#fff8ea"/>
-                    <stop offset=".56" stop-color="#f1e6d3"/>
-                    <stop offset="1" stop-color="#d9c8b1"/>
-                  </linearGradient>
-                  <linearGradient id="carGlass" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#2d5260"/>
-                    <stop offset="1" stop-color="#0d2731"/>
-                  </linearGradient>
-                  <linearGradient id="tireRubber" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#263d45"/>
-                    <stop offset="1" stop-color="#031018"/>
-                  </linearGradient>
-                </defs>
-                <ellipse cx="165" cy="108" rx="143" ry="8" fill="#071d2b" opacity=".32"/>
-                <path d="M18 86 L18 64 C20 48 35 36 59 33 L104 28 L126 8 C136 2 148 0 163 0 L230 0 C261 1 286 15 302 42 L316 70 L316 88 L302 100 L36 100 Z" fill="url(#carPaint)"/>
-                <path d="M108 36l20-25c9-6 20-8 33-8l57 1 20 26z" fill="url(#carGlass)"/>
-                <path d="M132 33l13-19 15-2h15l10 20z" fill="#d3e9e4" opacity=".9"/>
-                <path d="M221 31h17l19 14-13 2z" fill="#254b59"/>
-                <path d="M18 80c10 1 18 8 18 13M306 86c4 2 7 5 8 8" fill="none" stroke="#a29683" stroke-width="1.3" opacity=".8"/>
-                <path d="M108 38v53M218 35v55" fill="none" stroke="#bba993" stroke-width="1.2" opacity=".62"/>
-                <path d="M22 69h286" stroke="#ffffff" stroke-opacity=".32" stroke-width="2"/>
-                <path d="M132 5h86" stroke="#d8cfbf" stroke-width="2" opacity=".8"/>
-                <path d="M232 35l14-8 4 7-13 6z" fill="#173847"/>
-                <path d="M292 62h17v14h-17z" fill="#0b1c24"/>
-                <path d="M293 64h8v7h-8zM304 64h5v7h-5z" fill="#f5f1e4"/>
-                <path d="M309 66h24l-8 14h-18z" fill="#fff8dc" opacity=".22"/>
-                <path d="M289 80h19" stroke="#ed6a36" stroke-width="3" stroke-linecap="round"/>
-                <rect class="brake-light" x="18" y="59" width="15" height="12" rx="2" fill="#c94a3f"/>
-                <rect x="20" y="61" width="11" height="3" rx="1.5" fill="#ff8d79" opacity=".8"/>
-                <circle cx="105" cy="63" r="3" fill="#0f9388" stroke="#0b6f69" stroke-width="1"/>
-                <path d="M20 87h295" stroke="#8f806b" stroke-width="1.2" opacity=".55"/>
-                <g transform="translate(78 86)">
-                  <g class="wheel-spin" id="wheelRear">
-                    <circle r="27" fill="url(#tireRubber)"/><circle r="18" fill="#30454d"/><circle r="13" fill="#e8dfd0"/>
-                    <g stroke="#30454d" stroke-width="2"><path d="M-10 0H10M0-10V10M-7-7L7 7M7-7L-7 7"/></g>
-                    <circle r="5" fill="#071d2b"/>
-                  </g>
-                </g>
-                <g transform="translate(252 86)">
-                  <g class="wheel-spin" id="wheelFront">
-                    <circle r="27" fill="url(#tireRubber)"/><circle r="18" fill="#30454d"/><circle r="13" fill="#e8dfd0"/>
-                    <g stroke="#30454d" stroke-width="2"><path d="M-10 0H10M0-10V10M-7-7L7 7M7-7L-7 7"/></g>
-                    <circle r="5" fill="#071d2b"/>
-                  </g>
-                </g>
-                <path d="M29 78h282" stroke="#ffffff" stroke-opacity=".32"/>
-              </svg>
+              <img class="twin-car" id="twinCar" src="assets/syros-front-right.png" alt="Right-facing Kia Syros EV" width="640" height="318" draggable="false">
               <div class="drive-direction">DRIVE <span>→</span></div>
             </div>
 
@@ -234,10 +252,10 @@
           </div>
 
           <div class="sim-feature-row reveal">
-            <div class="sim-feature"><span class="feature-label">0–100 km/h</span><strong id="feature0100">—</strong><small>launch result</small></div>
-            <div class="sim-feature"><span class="feature-label">Range @ 80 km/h</span><strong id="featureRange">—</strong><small>estimated km</small></div>
-            <div class="sim-feature"><span class="feature-label">Top speed</span><strong id="featureTop">—</strong><small>power-limited estimate</small></div>
-            <div class="sim-feature"><span class="feature-label">Grade climb</span><strong id="featureGrade">—</strong><small>at selected grade</small></div>
+            <div class="sim-feature"><span class="feature-label">0–100 km/h</span><strong id="featureLaunch">—</strong><small>launch result</small></div>
+            <div class="sim-feature"><span class="feature-label">Consumption @ 80</span><strong id="featureCruise">—</strong><small>Wh/km</small></div>
+            <div class="sim-feature"><span class="feature-label">Grade climb</span><strong id="featureGrade">—</strong><small>km/h at 6%</small></div>
+            <div class="sim-feature"><span class="feature-label">Range @ 80</span><strong id="featureRange">—</strong><small>estimated km</small></div>
           </div>
         </div>
       </div>
@@ -277,7 +295,7 @@
         <article class="syros-feature"><span class="syros-no">12.3 in × 2</span><h3>Dual cockpit</h3><p>12.3-inch cluster and touchscreen, Harman Kardon 8-speaker audio and Kia Connect 2.0.</p></article>
         <article class="syros-feature"><span class="syros-no">Cabin</span><h3>Comfort kit</h3><p>Ventilated front and rear seats, dual-pane panoramic sunroof and 64-colour ambient lighting.</p></article>
       </div>
-      <p class="syros-source reveal">Feature set from the Kia Syros EV 2026 X-Line comparison, brochure and owner’s manual; the browser simulation remains an approximation.</p>
+      <p class="syros-source reveal">Feature set from the Kia Syros EV 2026 X-Line comparison, brochure and owner’s manual; car image from the official Kia Syros 360° viewer. The browser simulation remains an approximation.</p>
     </section>
   </main>
 
