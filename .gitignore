@@ -30,6 +30,9 @@ build/
 *.o
 *.exe
 
+# Generated live Codespaces results
+live-results/
+
 # Generated data, figures and reports
 *.mat
 *.fig

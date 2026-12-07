@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signal lost — Syros EV Digital Twin</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .lost { min-height: 100vh; display: grid; place-items: center; padding: 40px; color: var(--cream); background: radial-gradient(circle at 60% 20%, #153e48, #071d2b 55%); }
+    .lost-inner { width: min(680px, 100%); border-top: 1px solid rgba(180,205,201,.3); border-bottom: 1px solid rgba(180,205,201,.3); padding: 42px 0; }
+    .lost p { color: #a9c0bb; }
+    .lost h1 { margin: 14px 0 20px; font: 400 clamp(3rem, 9vw, 6rem)/.9 var(--serif); letter-spacing: -.06em; color: var(--cream); }
+    .lost h1 em { color: var(--orange-soft); }
+    .lost a { display: inline-block; margin-top: 22px; color: var(--orange-soft); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--orange); padding-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <main class="lost">
+    <div class="lost-inner">
+      <p class="panel-kicker">HTTP / 404</p>
+      <h1>Signal<br><em>lost.</em></h1>
+      <p>The page you requested is not in the recorded run. Return to the digital twin lab and inspect the evidence that does exist.</p>
+      <a href="index.html">Back to the lab →</a>
+    </div>
+  </main>
+</body>
+</html>
