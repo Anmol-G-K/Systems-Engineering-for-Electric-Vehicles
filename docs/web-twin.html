@@ -44,13 +44,13 @@
             </div>
           </div>
           <div class="web-hero-card">
-            <div class="local-status-head"><span class="status-dot is-live"></span> BROWSER MODEL / ACTIVE</div>
+            <div class="local-status-head"><span class="status-dot is-live"></span> KIA SYROS EV X-LINE ER</div>
             <div class="web-hero-facts">
-              <div><strong>0–100</strong><span>launch simulation</span></div>
-              <div><strong>80 km/h</strong><span>range estimate</span></div>
-              <div><strong>grade</strong><span>load simulation</span></div>
+              <div><strong>51.4 kWh</strong><span>Extended Range pack</span></div>
+              <div><strong>526 km</strong><span>MIDC claimed range</span></div>
+              <div><strong>8.1 s</strong><span>claimed 0–100</span></div>
             </div>
-            <p>Not the Simulink model. A clear, fast approximation for exploring the vehicle’s feature envelope.</p>
+            <p>126 kW · 255 N·m · 180 km/h claimed top speed · front PMSM. The browser model is a low-fidelity layer over these published figures.</p>
           </div>
         </div>
       </div>
@@ -69,6 +69,7 @@
               <button class="scenario" data-scenario="grade">Grade</button>
               <button class="scenario" data-scenario="range">Range</button>
             </div>
+            <p class="scenario-hint" id="scenarioHint">Full throttle to 100 km/h; records the 0–100 time.</p>
           </div>
 
           <label class="slider-field" for="targetSpeed">
@@ -82,6 +83,33 @@
           <label class="slider-field" for="soc">
             <span>Initial SOC <output id="socOut">90%</output></span>
             <input id="soc" type="range" min="20" max="100" value="90" step="1">
+          </label>
+
+          <div class="control-block syros-options">
+            <span class="control-label">Drive mode</span>
+            <div class="mode-buttons" role="group" aria-label="Drive mode">
+              <button class="scenario" data-mode="eco">Eco</button>
+              <button class="scenario is-active" data-mode="normal">Normal</button>
+              <button class="scenario" data-mode="sport">Sport</button>
+            </div>
+          </div>
+          <label class="select-field" for="regenLevel">
+            <span>Regeneration / i-Pedal</span>
+            <select id="regenLevel">
+              <option value="0">Off</option>
+              <option value="1">Level 1 · mild</option>
+              <option value="2" selected>Level 2 · normal</option>
+              <option value="3">Level 3 · strong</option>
+              <option value="4">i-Pedal · one-pedal</option>
+            </select>
+          </label>
+          <label class="select-field" for="v2lLoad">
+            <span>V2L accessory load</span>
+            <select id="v2lLoad">
+              <option value="0" selected>Off</option>
+              <option value="1500">1.5 kW</option>
+              <option value="3000">3.0 kW</option>
+            </select>
           </label>
 
           <details class="vehicle-details">
@@ -128,36 +156,57 @@
                 <g stroke="#7fa49d" stroke-width="1" opacity=".45"><path d="M0 155v48M1000 155v48"/></g>
               </svg>
               <div class="road-stripes" id="roadStripes" aria-hidden="true"></div>
-              <svg class="twin-car" id="twinCar" viewBox="0 0 320 120" role="img" aria-label="Right-facing stylised Kia Syros EV driving on a road">
-                <ellipse cx="161" cy="108" rx="135" ry="8" fill="#071d2b" opacity=".32"/>
-                <path d="M18 79c2-17 19-27 44-30l54-3 20-21c10-9 24-13 40-13h40c27 1 51 12 68 31l18 21c6 6 8 12 8 19l-12 9H31z" fill="#f1e6d3"/>
-                <path d="M130 46l17-20c8-8 19-11 33-11h36l27 28z" fill="#173847"/>
-                <path d="M151 42l13-14 13-2h15l10 16z" fill="#d7eee9" opacity=".92"/>
-                <path d="M206 42h24l19 13-13 2z" fill="#254b59"/>
-                <path d="M18 79c10 1 18 8 18 13M299 86c3 2 6 5 7 7" fill="none" stroke="#9d8b72" stroke-width="1.3" opacity=".75"/>
-                <path d="M126 49v35M209 44v42" fill="none" stroke="#b8a891" stroke-width="1.2" opacity=".65"/>
-                <path d="M290 62q11 4 18 10" fill="none" stroke="#ed6a36" stroke-width="5" stroke-linecap="round"/>
-                <path d="M286 72q9 1 15 4" fill="none" stroke="#f7bf99" stroke-width="2" stroke-linecap="round"/>
-                <rect class="brake-light" x="19" y="59" width="8" height="12" rx="2" fill="#c94a3f"/>
-                <circle cx="103" cy="62" r="3" fill="#0f9388" stroke="#0b6f69" stroke-width="1"/>
-                <path d="M245 43l13-7 3 6-12 5z" fill="#173847"/>
-                <g transform="translate(78 84)">
+              <svg class="twin-car" id="twinCar" viewBox="0 0 340 120" role="img" aria-label="Right-facing Kia Syros EV with headlights on the right, red tail lamp on the left and rotating wheels">
+                <defs>
+                  <linearGradient id="carPaint" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fff8ea"/>
+                    <stop offset=".56" stop-color="#f1e6d3"/>
+                    <stop offset="1" stop-color="#d9c8b1"/>
+                  </linearGradient>
+                  <linearGradient id="carGlass" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#2d5260"/>
+                    <stop offset="1" stop-color="#0d2731"/>
+                  </linearGradient>
+                  <linearGradient id="tireRubber" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#263d45"/>
+                    <stop offset="1" stop-color="#031018"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="165" cy="108" rx="143" ry="8" fill="#071d2b" opacity=".32"/>
+                <path d="M18 86 L18 64 C20 48 35 36 59 33 L104 28 L126 8 C136 2 148 0 163 0 L230 0 C261 1 286 15 302 42 L316 70 L316 88 L302 100 L36 100 Z" fill="url(#carPaint)"/>
+                <path d="M108 36l20-25c9-6 20-8 33-8l57 1 20 26z" fill="url(#carGlass)"/>
+                <path d="M132 33l13-19 15-2h15l10 20z" fill="#d3e9e4" opacity=".9"/>
+                <path d="M221 31h17l19 14-13 2z" fill="#254b59"/>
+                <path d="M18 80c10 1 18 8 18 13M306 86c4 2 7 5 8 8" fill="none" stroke="#a29683" stroke-width="1.3" opacity=".8"/>
+                <path d="M108 38v53M218 35v55" fill="none" stroke="#bba993" stroke-width="1.2" opacity=".62"/>
+                <path d="M22 69h286" stroke="#ffffff" stroke-opacity=".32" stroke-width="2"/>
+                <path d="M132 5h86" stroke="#d8cfbf" stroke-width="2" opacity=".8"/>
+                <path d="M232 35l14-8 4 7-13 6z" fill="#173847"/>
+                <path d="M292 62h17v14h-17z" fill="#0b1c24"/>
+                <path d="M293 64h8v7h-8zM304 64h5v7h-5z" fill="#f5f1e4"/>
+                <path d="M309 66h24l-8 14h-18z" fill="#fff8dc" opacity=".22"/>
+                <path d="M289 80h19" stroke="#ed6a36" stroke-width="3" stroke-linecap="round"/>
+                <rect class="brake-light" x="18" y="59" width="15" height="12" rx="2" fill="#c94a3f"/>
+                <rect x="20" y="61" width="11" height="3" rx="1.5" fill="#ff8d79" opacity=".8"/>
+                <circle cx="105" cy="63" r="3" fill="#0f9388" stroke="#0b6f69" stroke-width="1"/>
+                <path d="M20 87h295" stroke="#8f806b" stroke-width="1.2" opacity=".55"/>
+                <g transform="translate(78 86)">
                   <g class="wheel-spin" id="wheelRear">
-                    <circle r="26" fill="#071d2b"/><circle r="18" fill="#30454d"/><circle r="13" fill="#e8dfd0"/>
+                    <circle r="27" fill="url(#tireRubber)"/><circle r="18" fill="#30454d"/><circle r="13" fill="#e8dfd0"/>
                     <g stroke="#30454d" stroke-width="2"><path d="M-10 0H10M0-10V10M-7-7L7 7M7-7L-7 7"/></g>
                     <circle r="5" fill="#071d2b"/>
                   </g>
                 </g>
-                <g transform="translate(246 84)">
+                <g transform="translate(252 86)">
                   <g class="wheel-spin" id="wheelFront">
-                    <circle r="26" fill="#071d2b"/><circle r="18" fill="#30454d"/><circle r="13" fill="#e8dfd0"/>
+                    <circle r="27" fill="url(#tireRubber)"/><circle r="18" fill="#30454d"/><circle r="13" fill="#e8dfd0"/>
                     <g stroke="#30454d" stroke-width="2"><path d="M-10 0H10M0-10V10M-7-7L7 7M7-7L-7 7"/></g>
                     <circle r="5" fill="#071d2b"/>
                   </g>
                 </g>
-                <circle cx="290" cy="62" r="17" fill="#ed6a36" opacity=".13"/>
-                <path d="M18 79h292" stroke="#ffffff" stroke-opacity=".3"/>
+                <path d="M29 78h282" stroke="#ffffff" stroke-opacity=".32"/>
               </svg>
+              <div class="drive-direction">DRIVE <span>→</span></div>
             </div>
 
             <div class="sim-gauges">
@@ -208,6 +257,27 @@
         <div><span class="about-no">03</span><h3>Chassis load</h3><p>Grade and road load change the force demand. The car responds; this is the part a spreadsheet cannot show.</p></div>
       </div>
       <div class="web-disclaimer reveal">Low-fidelity browser model · exact Simulink evidence is separate · local MATLAB runner available</div>
+    </section>
+
+    <section class="section section-syros" id="syros-features">
+      <div class="section-head reveal">
+        <p class="section-kicker">SYROS / IN THE TWIN</p>
+        <div class="section-heading">
+          <h2>The car has<br><em>a feature story.</em></h2>
+          <p>Published X-Line Extended Range equipment, carried into the simulator where it changes behaviour: drive modes, i-Pedal/regen paddles, V2L, ADAS and the dual-screen cabin.</p>
+        </div>
+      </div>
+      <div class="syros-feature-grid reveal">
+        <article class="syros-feature"><span class="syros-no">51.4 kWh</span><h3>Extended Range</h3><p>Gross pack, 526 km MIDC claimed range and 100 kW DC fast charging.</p></article>
+        <article class="syros-feature"><span class="syros-no">126 kW</span><h3>Front PMSM</h3><p>255 N·m, 8.1 s claimed 0–100 km/h and a 180 km/h limiter.</p></article>
+        <article class="syros-feature"><span class="syros-no">Eco / Normal / Sport</span><h3>Drive modes</h3><p>The browser model changes power and torque limits by mode; each mode produces a different launch and consumption result.</p></article>
+        <article class="syros-feature"><span class="syros-no">i-Pedal</span><h3>Regen paddles</h3><p>Five regen settings in the simulator, from off to one-pedal. Regen changes the deceleration trace and energy recovery.</p></article>
+        <article class="syros-feature"><span class="syros-no">V2L</span><h3>Vehicle-to-load</h3><p>Add a 1.5 kW or 3.0 kW external load and watch the range and SOC estimate respond.</p></article>
+        <article class="syros-feature"><span class="syros-no">ADAS L2</span><h3>16 features</h3><p>Level 2 ADAS, 360° camera and blind-view monitoring on the X-Line.</p></article>
+        <article class="syros-feature"><span class="syros-no">12.3 in × 2</span><h3>Dual cockpit</h3><p>12.3-inch cluster and touchscreen, Harman Kardon 8-speaker audio and Kia Connect 2.0.</p></article>
+        <article class="syros-feature"><span class="syros-no">Cabin</span><h3>Comfort kit</h3><p>Ventilated front and rear seats, dual-pane panoramic sunroof and 64-colour ambient lighting.</p></article>
+      </div>
+      <p class="syros-source reveal">Feature set from the Kia Syros EV 2026 X-Line comparison, brochure and owner’s manual; the browser simulation remains an approximation.</p>
     </section>
   </main>
 

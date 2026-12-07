@@ -23,8 +23,16 @@
     Vnom: 398.613,
     Ah: 129.2,
     Rpack: 0.066352,
-    packKWh: 51.5
+    packKWh: 51.4
   };
+
+  const MODES = {
+    eco: { label: "Eco", power: 0.55, torque: 0.75 },
+    normal: { label: "Normal", power: 0.85, torque: 0.95 },
+    sport: { label: "Sport", power: 1.0, torque: 1.0 }
+  };
+  const REGEN = { 0: 0, 1: 55, 2: 85, 3: 120, 4: 180 };
+  const SCENARIO_LABEL = { launch: "LAUNCH", cruise: "CRUISE", grade: "GRADE", range: "RANGE" };
 
   const COLORS = {
     blue: "#2d74b8",
@@ -40,6 +48,7 @@
 
   const state = {
     scenario: "launch",
+    mode: "normal",
     sim: null,
     cursor: 0,
     raf: 0,
@@ -47,7 +56,7 @@
   };
 
   const dom = {
-    scenarios: $$(".scenario"),
+    scenarios: $$("[data-scenario]"),
     target: $("#targetSpeed"),
     grade: $("#grade"),
     soc: $("#soc"),
@@ -58,6 +67,10 @@
     socOut: $("#socOut"),
     massOut: $("#massOut"),
     cdOut: $("#cdOut"),
+    modeButtons: $$("[data-mode]"),
+    regen: $("#regenLevel"),
+    v2l: $("#v2lLoad"),
+    hint: $("#scenarioHint"),
     run: $("#runSim"),
     reset: $("#resetSim"),
     status: $("#simStatus"),
@@ -97,7 +110,22 @@
   function setScenario(name) {
     state.scenario = name;
     dom.scenarios.forEach(button => button.classList.toggle("is-active", button.dataset.scenario === name));
-    if (name === "grade" && dom.grade.value === "0") dom.grade.value = "4";
+    if (name === "grade") {
+      dom.target.value = "40";
+      dom.grade.value = "6";
+    }
+    if (name === "cruise" || name === "range") {
+      dom.target.value = "80";
+      dom.grade.value = "0";
+    }
+    if (name === "launch") dom.grade.value = "0";
+    const hints = {
+      launch: "Full throttle to 100 km/h; records the 0–100 time.",
+      cruise: "Speed step: 65% → selected cruise speed → 65%; regen visible on the way down.",
+      grade: "6% grade at 40 km/h; higher torque, current and consumption than cruise.",
+      range: "80 km/h steady for 60 s; range is extrapolated from measured consumption."
+    };
+    if (dom.hint) dom.hint.textContent = hints[name] || "";
     updateControls();
   }
 
@@ -108,23 +136,44 @@
     dom.target.disabled = launch || range;
     dom.grade.disabled = !grade;
     if (range) dom.target.value = "80";
-    if (launch || range) dom.grade.value = "0";
+    if (launch) dom.grade.value = "0";
     dom.targetOut.textContent = launch ? "100 km/h · launch" : `${dom.target.value} km/h`;
     dom.gradeOut.textContent = `${dom.grade.value}%`;
     dom.socOut.textContent = `${dom.soc.value}%`;
     dom.massOut.textContent = `${nf0.format(Number(dom.mass.value))} kg`;
     dom.cdOut.textContent = Number(dom.cd.value).toFixed(2);
+    dom.modeButtons.forEach(button => button.classList.toggle("is-active", button.dataset.mode === state.mode));
   }
 
   function readParams() {
+    const mode = MODES[state.mode] || MODES.normal;
     return {
       ...P,
       mass: Number(dom.mass.value),
       Cd: Number(dom.cd.value),
       soc0: Number(dom.soc.value) / 100,
       targetKmh: state.scenario === "launch" ? 100 : state.scenario === "range" ? 80 : Number(dom.target.value),
-      gradePct: state.scenario === "grade" ? Number(dom.grade.value) : 0
+      gradePct: state.scenario === "grade" ? Number(dom.grade.value) : 0,
+      mode: mode.label,
+      powerScale: mode.power,
+      torqueScale: mode.torque,
+      Pmax: P.Pmax * mode.power,
+      Tmax: P.Tmax * mode.torque,
+      regenMax: REGEN[Number(dom.regen.value)] ?? REGEN[2],
+      v2lW: Number(dom.v2l.value) || 0
     };
+  }
+
+  function targetSpeedAt(t, p) {
+    if (state.scenario === "launch") return 100;
+    if (state.scenario === "cruise") {
+      const peak = p.targetKmh;
+      if (t < 6) return peak * 0.65;
+      if (t < 16) return peak;
+      return peak * 0.65;
+    }
+    if (state.scenario === "grade") return p.targetKmh;
+    return 80;
   }
 
   function estimateTopSpeed(p) {
@@ -142,8 +191,7 @@
 
   function simulate(p) {
     const dt = 0.01;
-    const target = p.targetKmh / 3.6;
-    const maxT = state.scenario === "range" ? 120 : state.scenario === "launch" ? 28 : 30;
+    const maxT = state.scenario === "range" ? 60 : state.scenario === "cruise" ? 24 : state.scenario === "grade" ? 20 : 28;
     let t = 0;
     let v = 0;
     let distance = 0;
@@ -179,6 +227,7 @@
     pushSample();
 
     while (t < maxT) {
+      const target = targetSpeedAt(t, p) / 3.6;
       const err = target - v;
       if (state.scenario === "launch") {
         lastTorque = err > 0 ? p.Tmax : 0;
@@ -190,7 +239,7 @@
       const omega = v > 0.01 ? (v / p.wheelR) * p.gear : 0;
       const socScale = clamp((soc - 0.1) / 0.25, 0.35, 1);
       const available = (v < 0.5 ? p.Tmax : Math.min(p.Tmax, p.Pmax / Math.max(omega, 1))) * socScale;
-      const torque = clamp(lastTorque, -p.Tmax, available);
+      const torque = clamp(lastTorque, -Math.min(p.Tmax, p.regenMax), available);
       lastTorque = torque;
 
       const resistance = 0.5 * p.rho * p.Cd * p.area * v * v +
@@ -208,9 +257,10 @@
 
       const pMech = torque * omega;
       const pElec = pMech >= 0 ? pMech / p.eta : pMech * p.eta;
-      voltage = Math.max(250, p.Vnom - (pElec / Math.max(p.Vnom, 1)) * p.Rpack);
-      current = pElec / Math.max(voltage, 1);
-      powerW = voltage * current;
+      const netPower = pElec + p.v2lW;
+      voltage = Math.max(250, p.Vnom - (netPower / Math.max(p.Vnom, 1)) * p.Rpack);
+      current = netPower / Math.max(voltage, 1);
+      powerW = netPower;
       soc = clamp(soc - (current * dt) / (p.Ah * 3600), 0.1, 1);
       energyWh += (powerW * dt) / 3600;
       const heat = current * current * p.Rpack;
@@ -269,7 +319,7 @@
     dom.kpis.torque.textContent = m.peakTorque.toFixed(0);
     dom.kpis.soc.textContent = (m.finalSoc * 100).toFixed(2);
     dom.features.zero.textContent = m.zeroTo100 !== null ? `${m.zeroTo100.toFixed(1)} s` : "—";
-    dom.features.range.textContent = (state.scenario === "range" || state.scenario === "cruise") && m.rangeKm ? `${m.rangeKm.toFixed(0)} km` : "—";
+    dom.features.range.textContent = state.scenario === "range" && m.rangeKm ? `${m.rangeKm.toFixed(0)} km` : "—";
     dom.features.top.textContent = `${m.topSpeedKmh.toFixed(0)} km/h`;
     dom.features.grade.textContent = m.climbSpeedKmh !== null ? `${m.climbSpeedKmh.toFixed(0)} km/h` : "—";
   }
@@ -285,13 +335,14 @@
     dom.liveSpeed.textContent = Math.round(speed);
     dom.liveSoc.textContent = soc.toFixed(1);
     dom.liveTorque.textContent = Math.round(torque);
-    dom.status.innerHTML = `<span class="status-dot is-live"></span> ${state.playing ? "RUNNING" : "COMPLETE"}`;
+    const label = SCENARIO_LABEL[state.scenario] || "RUN";
+    dom.status.innerHTML = `<span class="status-dot is-live"></span> ${state.playing ? `${label} · RUNNING` : `${label} · COMPLETE`}`;
     if (dom.liveVoltage) dom.liveVoltage.textContent = samples.voltage[i].toFixed(0);
     if (dom.brakeLight) dom.brakeLight.setAttribute("fill", torque < -2 ? "#ff4b3e" : "#c94a3f");
 
     const progress = samples.t.length > 1 ? i / (samples.t.length - 1) : 0;
     const carWidth = dom.car.getBoundingClientRect().width;
-    const maxX = Math.max(0, dom.road.clientWidth - carWidth - 48);
+    const maxX = Math.max(0, dom.road.clientWidth - carWidth - 100);
     dom.car.style.transform = `translateX(${progress * maxX}px)`;
     const wheelAngle = ((samples.distance[i] / (2 * Math.PI * state.sim.params.wheelR)) * 360) % 360;
     if (dom.wheelRear) dom.wheelRear.style.transform = `rotate(${wheelAngle}deg)`;
@@ -473,6 +524,18 @@
   });
   [dom.target, dom.grade, dom.soc, dom.mass, dom.cd].forEach(input => {
     input.addEventListener("input", updateControls);
+  });
+  dom.modeButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      state.mode = button.dataset.mode;
+      updateControls();
+      runScenario();
+    });
+  });
+  [dom.regen, dom.v2l].forEach(control => {
+    control.addEventListener("change", () => {
+      runScenario();
+    });
   });
   dom.run.addEventListener("click", runScenario);
   dom.reset.addEventListener("click", resetScenario);
