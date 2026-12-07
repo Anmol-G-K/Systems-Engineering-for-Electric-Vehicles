@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071d2b">
-  <meta name="description" content="Kia Syros EV X-Line ER digital twin — a Simscape-native traction-chain model, its measured 0–24 s run, and instructions for a live Simulink test.">
+  <meta name="description" content="Kia Syros EV digital twin lab — a low-fidelity interactive web twin, recorded Simulink evidence, and a local MATLAB runner.">
   <meta name="author" content="Anmol G K · 23EEE361 Systems Engineering for EVs">
   <link rel="canonical" href="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/">
   <meta property="og:title" content="Kia Syros EV — Digital Twin Lab">
-  <meta property="og:description" content="Battery, IGBT inverter, FOC PMSM, gear and road load in one Simscape-native model.">
+  <meta property="og:description" content="Explore the car through a browser twin, inspect recorded Simulink evidence, or run the exact model locally.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/">
   <meta property="og:image" content="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/assets/traction-chain.png">
-  <meta property="og:image:alt" content="Illustrated Kia Syros EV traction-chain atlas: battery, inverter, PMSM, gear and road wheel.">
+  <meta property="og:image:alt" content="Illustrated Kia Syros EV traction-chain atlas.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kia Syros EV — Digital Twin Lab">
-  <meta name="twitter:description" content="A Simscape-native traction-chain model and its measured 0–24 s run.">
+  <meta name="twitter:description" content="A low-fidelity browser twin, recorded evidence, and the exact local Simulink model.">
   <meta name="twitter:image" content="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/assets/traction-chain.png">
   <title>Kia Syros EV — Digital Twin Lab</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -27,426 +27,145 @@
 
   <header class="site-header" id="top">
     <div class="header-inner">
-      <a class="brand" href="#overview" aria-label="Syros EV digital twin home">
+      <a class="brand" href="index.html" aria-label="Syros EV digital twin home">
         <span class="brand-mark" aria-hidden="true">S</span>
         <span class="brand-copy"><strong>SYROS</strong><small>EV DIGITAL TWIN / T11</small></span>
       </a>
-      <nav class="site-nav" id="siteNav" aria-label="Sections">
-        <a href="#twin">System</a>
-        <a href="#evidence">Evidence</a>
-        <a href="#method">Method</a>
-        <a href="#live">Live test</a>
-        <a href="#model">Model</a>
+      <nav class="site-nav" id="siteNav" aria-label="Pages">
+        <a href="index.html" class="is-active">Home</a>
+        <a href="web-twin.html">Web twin</a>
+        <a href="evidence.html">Evidence</a>
+        <a href="local.html">Local model</a>
       </nav>
-      <a class="header-cta" href="#live">Open the lab <span aria-hidden="true">↗</span></a>
+      <a class="header-cta" href="web-twin.html">Open web twin <span aria-hidden="true">↗</span></a>
       <button class="nav-toggle" id="navToggle" aria-controls="siteNav" aria-expanded="false">Menu</button>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero" id="overview">
+    <section class="hero landing-hero" id="overview">
       <div class="hero-grid">
         <div class="hero-copy reveal">
           <p class="eyebrow"><span class="eyebrow-dot"></span> Systems engineering for EVs <span class="eyebrow-rule"></span> 23EEE361 · Team T11</p>
-          <h1>Kia Syros EV<br><em>X-Line ER</em></h1>
-          <p class="hero-lede">A Simscape-native digital twin of the traction chain — battery, DC link, IGBT inverter, field-oriented PMSM, reduction gear and road load — assembled as one interrogable system.</p>
+          <h1>Kia Syros EV<br><em>Digital twin lab.</em></h1>
+          <p class="hero-lede">One vehicle, three levels of resolution: an interactive browser twin, the recorded Simulink evidence, and the exact model you can run on a local MATLAB installation.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#evidence">Inspect the 24 s run <span aria-hidden="true">↓</span></a>
-            <a class="button button-quiet" href="#live">Run a live Simulink test <span aria-hidden="true">↗</span></a>
+            <a class="button button-primary" href="web-twin.html">Explore the web twin <span aria-hidden="true">↗</span></a>
+            <a class="button button-quiet" href="local.html">Run the full model <span aria-hidden="true">↓</span></a>
           </div>
-          <dl class="hero-facts" aria-label="Model summary">
-            <div><dt>Model</dt><dd>SyrosEV_HighFidelity.slx</dd></div>
-            <div><dt>Pack</dt><dd>109S2P · 398.6 V</dd></div>
-            <div><dt>Drive</dt><dd>2-level IGBT · 10 kHz</dd></div>
+          <dl class="hero-facts" aria-label="Lab structure">
+            <div><dt>Web twin</dt><dd>Low fidelity · browser</dd></div>
+            <div><dt>Evidence</dt><dd>Recorded · exact signals</dd></div>
+            <div><dt>Local model</dt><dd>MATLAB · Simscape</dd></div>
           </dl>
         </div>
 
-        <div class="hero-art reveal" aria-label="Stylised Kia Syros EV traction-chain illustration">
-          <div class="art-card">
-            <div class="art-topline"><span><span class="status-dot"></span> MODEL / LIVE SNAPSHOT</span><span>01 — 06</span></div>
-            <svg class="car-svg" viewBox="0 0 620 390" role="img" aria-labelledby="carTitle carDesc">
-              <title id="carTitle">Kia Syros EV side profile and traction chain</title>
-              <desc id="carDesc">A side-view illustration of the SUV with labels for the battery pack, inverter, motor and road.</desc>
-              <defs>
-                <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#f4ead9"/>
-                  <stop offset="1" stop-color="#cdbda6"/>
-                </linearGradient>
-                <linearGradient id="glowGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stop-color="#0d8f84" stop-opacity="0"/>
-                  <stop offset=".55" stop-color="#20b7a8"/>
-                  <stop offset="1" stop-color="#ef6c35"/>
-                </linearGradient>
-              </defs>
-              <g class="car-grid" opacity=".22" stroke="#a9c1c4" stroke-width="1">
-                <path d="M40 92H580M40 132H580M40 172H580M40 212H580M40 252H580M40 292H580"/>
-                <path d="M100 62V330M180 62V330M260 62V330M340 62V330M420 62V330M500 62V330"/>
-              </g>
-              <ellipse cx="315" cy="326" rx="250" ry="22" fill="#03151f" opacity=".6"/>
-              <path d="M54 247c6-30 29-47 61-53l93-10 28-39c16-19 43-31 73-32h96c47 0 84 17 108 45l27 33c14 16 20 35 20 55l-12 11H62z" fill="url(#bodyGrad)"/>
-              <path d="M238 175l24-36c12-14 32-22 54-22h80l43 58z" fill="#173847"/>
-              <path d="M274 151l18-21 52-4h39l21 25z" fill="#d8e9e5" opacity=".9"/>
-              <path d="M416 151h32l22 24h-40z" fill="#254c59" opacity=".9"/>
-              <path d="M230 190l-9 57M406 175v69" stroke="#9d8b72" stroke-width="1.4" opacity=".7"/>
-              <path d="M62 247h490" stroke="#9d8b72" stroke-width="1.4" opacity=".7"/>
-              <path d="M205 190l-46 18" stroke="#fff7e8" stroke-width="3" opacity=".6"/>
-              <path d="M520 190l24 12" stroke="#ef6c35" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="166" cy="262" r="43" fill="#0d2731"/>
-              <circle cx="462" cy="262" r="43" fill="#0d2731"/>
-              <g fill="#0d2731">
-                <circle cx="166" cy="262" r="39"/>
-                <circle cx="166" cy="262" r="22" fill="#243b43"/>
-                <circle cx="166" cy="262" r="7" fill="#e8ddca"/>
-                <circle cx="462" cy="262" r="39"/>
-                <circle cx="462" cy="262" r="22" fill="#243b43"/>
-                <circle cx="462" cy="262" r="7" fill="#e8ddca"/>
-              </g>
-              <path d="M118 215h38" stroke="#ef6c35" stroke-width="4" stroke-linecap="round"/>
-              <rect x="210" y="236" width="190" height="30" rx="9" fill="#08303a" stroke="#2b9b91" stroke-width="1.5"/>
-              <rect x="219" y="243" width="25" height="16" rx="3" fill="#20b7a8"/>
-              <rect x="248" y="243" width="25" height="16" rx="3" fill="#20b7a8" opacity=".7"/>
-              <rect x="277" y="243" width="25" height="16" rx="3" fill="#20b7a8" opacity=".45"/>
-              <text x="352" y="254" fill="#b8d9d5" font-family="system-ui, sans-serif" font-size="11" letter-spacing="1">109S2P</text>
-              <path d="M400 251c25-14 48-26 76-41" fill="none" stroke="url(#glowGrad)" stroke-width="3" stroke-dasharray="5 8" stroke-linecap="round"/>
-              <circle cx="482" cy="207" r="7" fill="#ef6c35"/>
-              <path d="M482 200v-16M482 229v16" stroke="#ef6c35" stroke-width="2" opacity=".7"/>
-              <text x="42" y="60" fill="#84aaa9" font-family="system-ui, sans-serif" font-size="12" letter-spacing="2">TRACTION / 01</text>
-              <text x="435" y="58" fill="#84aaa9" font-family="system-ui, sans-serif" font-size="12" letter-spacing="2">X-LINE ER</text>
-              <path d="M42 330h536" stroke="#547b7b" stroke-width="1" stroke-dasharray="2 8"/>
-              <text x="42" y="354" fill="#87a8a6" font-family="system-ui, sans-serif" font-size="11" letter-spacing="1.5">BATTERY → DC LINK → IGBT → PMSM → GEAR → ROAD</text>
-            </svg>
-            <div class="art-caption"><span>SyrosEV_HighFidelity.slx</span><span>128 kW / 255 N·m</span></div>
-          </div>
+        <div class="hero-index reveal" aria-label="Choose a layer">
+          <div class="hero-index-head"><span class="status-dot is-live"></span> LAB INDEX / 4 PAGES</div>
+          <a class="hero-index-item" href="web-twin.html"><span class="index-no">01</span><span><strong>Web twin</strong><small>Drive the reduced-order car in this browser.</small></span><span class="index-arrow">↗</span></a>
+          <a class="hero-index-item" href="evidence.html"><span class="index-no">02</span><span><strong>Evidence</strong><small>Read the recorded 24 s Simulink run.</small></span><span class="index-arrow">↗</span></a>
+          <a class="hero-index-item" href="local.html"><span class="index-no">03</span><span><strong>Local model</strong><small>Detect MATLAB and run the exact model.</small></span><span class="index-arrow">↗</span></a>
+          <a class="hero-index-item" href="https://github.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles" target="_blank" rel="noopener"><span class="index-no">04</span><span><strong>Repository</strong><small>Model, workbooks, assumptions and artifacts.</small></span><span class="index-arrow">↗</span></a>
+          <div class="hero-index-foot">Kia Syros EV X-Line ER · 109S2P · 126 kW PMSM · 2-level IGBT</div>
         </div>
       </div>
 
       <div class="hero-strip reveal">
-        <div><span class="strip-number">24</span><span class="strip-label">seconds<br>instrumented</span></div>
-        <div><span class="strip-number">2,401</span><span class="strip-label">samples<br>at 10 ms</span></div>
+        <div><span class="strip-number">24</span><span class="strip-label">seconds<br>recorded</span></div>
+        <div><span class="strip-number">3</span><span class="strip-label">levels<br>of fidelity</span></div>
         <div><span class="strip-number">11</span><span class="strip-label">logged<br>signals</span></div>
-        <div><span class="strip-number">45.2</span><span class="strip-label">metres<br>travelled</span></div>
-        <a class="strip-link" href="assets/SyrosEV_HighFidelity.slx" download>Download model <span aria-hidden="true">↓</span></a>
+        <div><span class="strip-number">51.5</span><span class="strip-label">kWh<br>nominal pack</span></div>
+        <a class="strip-link" href="evidence.html">See the measured run <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
-    <section class="section section-system" id="twin">
+    <section class="section section-system" id="layers">
       <div class="section-head reveal">
-        <p class="section-kicker">01 / THE SYSTEM</p>
+        <p class="section-kicker">01 / THE LAB</p>
         <div class="section-heading">
-          <h2>A whole traction chain,<br><em>drawn as a system.</em></h2>
-          <p>The model keeps the physical relationships visible. Electrical power crosses the pack, DC link and inverter; the PMSM turns it into shaft torque; the gear and road turn that torque into motion. The control loop closes through FOC and the MIDC speed reference.</p>
+          <h2>One car,<br><em>three resolutions.</em></h2>
+          <p>The browser twin is built for exploration, not certification. The evidence page shows the actual logged run. The local runner is the path to the exact Simulink/Simscape model.</p>
         </div>
       </div>
 
-      <div class="system-board reveal">
-        <figure class="diagram-figure">
-          <button class="diagram-button" data-lightbox="assets/traction-chain.svg" data-caption="Kia Syros EV — drawn traction-chain atlas: battery pack, DC link, IGBT bridge, PMSM, 10:1 gear and road wheel. Illustrative, not to scale.">
-            <span class="diagram-frame">
-              <img src="assets/traction-chain.svg" alt="Illustrated traction-chain atlas: 109S2P battery pack feeding a DC-link capacitor and two-level IGBT bridge, driving a four-pole PMSM through a 10:1 gear to the road wheel. High-voltage DC, three-phase AC, mechanical and FOC paths are shown.">
-            </span>
-          </button>
-          <figcaption class="diagram-caption">
-            <span>01 / THE POWERTRAIN ATLAS</span>
-            <span>Drawn system view · click to enlarge</span>
-          </figcaption>
-          <div class="diagram-legend" aria-label="Diagram path legend">
-            <span><i class="key-line key-hv"></i>HV DC</span>
-            <span><i class="key-line key-ac"></i>3-phase AC</span>
-            <span><i class="key-line key-mech"></i>Mechanical</span>
-            <span><i class="key-line key-control"></i>FOC / PWM</span>
-          </div>
-        </figure>
-        <aside class="system-note">
-          <span class="note-mark">↳</span>
-          <p><strong>Built with native Simscape blocks, drawn as a system.</strong> The pack feeds a switched IGBT bridge; the PMSM turns electrical torque into shaft motion; the gear and road close the mechanical loop. The illustration separates electrical, three-phase AC and mechanical paths instead of flattening them into identical boxes.</p>
-          <a class="text-link" href="#method">See the modelling decisions <span aria-hidden="true">→</span></a>
-        </aside>
-      </div>
-
-      <div class="principle-grid">
-        <article class="principle reveal">
-          <span class="principle-number">A</span>
-          <h3>Electrical</h3>
-          <p>Switched IGBT bridge, DC-link dynamics, phase-current measurement and a pack-equivalent battery model. The inverter is switched, not an ideal voltage source.</p>
-          <span class="principle-tag">Converter (Three-Phase)</span>
-        </article>
-        <article class="principle reveal">
-          <span class="principle-number">B</span>
-          <h3>Mechanical</h3>
-          <p>PMSM torque meets a 10:1 reduction, wheel radius and a longitudinal road load. The gear reverses motor direction relative to the wheel.</p>
-          <span class="principle-tag">PMSM · Simple Gear</span>
-        </article>
-        <article class="principle reveal">
-          <span class="principle-number">C</span>
-          <h3>Control</h3>
-          <p>Field-oriented current control, speed PI and a torque limit sit above the switching bridge. MIDC and constant-speed references are selectable from the model.</p>
-          <span class="principle-tag">FOC · MIDC_Test</span>
-        </article>
-      </div>
-    </section>
-
-    <section class="section section-evidence" id="evidence">
-      <div class="section-head reveal">
-        <p class="section-kicker">02 / EVIDENCE</p>
-        <div class="section-heading">
-          <h2>Look at the run.<br><em>Then question it.</em></h2>
-          <p>These are recorded signals from the 0–24 s validation artifact, not a browser-side simulation. Every plotted point comes from <code>twin/twin_simulation_0_24.mat</code> and the Excel comparison in <code>twin/midc_reference_comparison.csv</code>.</p>
-        </div>
-      </div>
-
-      <div class="kpi-grid reveal" id="kpiGrid">
-        <article class="kpi"><span class="kpi-label">Distance</span><strong class="kpi-value" data-kpi="distance_m">45.2</strong><span class="kpi-unit">m</span><span class="kpi-note">0–24 s</span></article>
-        <article class="kpi"><span class="kpi-label">Traction energy</span><strong class="kpi-value" data-kpi="energy_Wh">23.4</strong><span class="kpi-unit">Wh</span><span class="kpi-note">pack V × I</span></article>
-        <article class="kpi"><span class="kpi-label">Final SOC</span><strong class="kpi-value" data-kpi="final_soc_pct">89.86</strong><span class="kpi-unit">%</span><span class="kpi-note">Coulomb count</span></article>
-        <article class="kpi"><span class="kpi-label">Peak torque</span><strong class="kpi-value" data-kpi="peak_torque_Nm">94.6</strong><span class="kpi-unit">N·m</span><span class="kpi-note">abs. command</span></article>
-        <article class="kpi"><span class="kpi-label">Peak pack current</span><strong class="kpi-value" data-kpi="peak_current_A">43.4</strong><span class="kpi-unit">A</span><span class="kpi-note">discharge</span></article>
-        <article class="kpi"><span class="kpi-label">Max motor speed</span><strong class="kpi-value" data-kpi="max_motor_rpm">1,355</strong><span class="kpi-unit">rpm</span><span class="kpi-note">shaft</span></article>
-      </div>
-
-      <div class="explorer reveal" aria-live="polite">
-        <div class="explorer-header">
-          <div>
-            <p class="panel-kicker">SIGNAL EXPLORER</p>
-            <h3 class="panel-title">The measured run, at 10 ms resolution</h3>
-          </div>
-          <div class="explorer-meta"><span class="status-dot"></span> RECORDED / 0–24 s</div>
-        </div>
-        <div class="tab-bar" role="tablist" aria-label="Signal groups">
-          <button class="tab is-active" role="tab" aria-selected="true" data-tab="vehicle">Vehicle</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="battery">Battery</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="drive">Drive</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="comparison">Excel vs model</button>
-        </div>
-        <div class="chart-grid" id="chartGrid"></div>
-        <div class="explorer-footer">
-          <span id="chartHint">Hover a chart to read the exact sample. Drag the page normally.</span>
-          <span class="explorer-source">SOURCE: <code>twin_simulation_0_24.mat</code></span>
-        </div>
-      </div>
-
-      <div class="evidence-notes reveal">
-        <div class="evidence-note">
-          <span class="note-label">WHAT THIS RUN IS</span>
-          <p>A 24 s validation segment on the exact model configuration, logged at 1 ms and displayed at 10 ms. It is useful for checking speed tracking, torque sign, voltage, current and SOC behaviour — not for a full-cycle consumption claim.</p>
-        </div>
-        <div class="evidence-note">
-          <span class="note-label">WHAT IT IS NOT</span>
-          <p>The 23.4 Wh traction energy is the energy over 45.2 m, not a certified MIDC consumption figure. The page states this explicitly instead of turning a short segment into a misleading efficiency number.</p>
-        </div>
-      </div>
-
-      <div class="figure-heading reveal">
-        <div>
-          <p class="panel-kicker">RECORDED FIGURES</p>
-          <h3 class="panel-title">White-background diagnostic views</h3>
-        </div>
-        <span class="figure-hint">Click any figure to enlarge</span>
-      </div>
-      <div class="figure-grid">
-        <figure class="figure-card reveal"><button class="figure-button" data-lightbox="assets/vehicle-tracking.png" data-caption="Kia Syros EV — MIDC vehicle tracking, 0–24 s validation run."><img src="assets/vehicle-tracking.png" alt="Vehicle tracking figure with MIDC reference speed, vehicle speed, torque and distance." loading="lazy"></button><figcaption><span>01 / VEHICLE</span>MIDC vehicle tracking · 0–24 s</figcaption></figure>
-        <figure class="figure-card reveal"><button class="figure-button" data-lightbox="assets/battery-state.png" data-caption="Kia Syros EV — battery voltage, current, SOC and temperature, 0–24 s validation run."><img src="assets/battery-state.png" alt="Battery figure with pack voltage, discharge current, state of charge and temperature." loading="lazy"></button><figcaption><span>02 / BATTERY</span>Pack state · voltage, current, SOC, temperature</figcaption></figure>
-        <figure class="figure-card reveal"><button class="figure-button" data-lightbox="assets/motor-drive.png" data-caption="Kia Syros EV — motor speed, torque, DC power and pack heat, 0–24 s validation run."><img src="assets/motor-drive.png" alt="Motor and power figure with motor speed, torque command, DC power and pack heat." loading="lazy"></button><figcaption><span>03 / DRIVE</span>Motor speed, torque, DC power and heat</figcaption></figure>
-        <figure class="figure-card reveal"><button class="figure-button" data-lightbox="assets/midc-comparison.png" data-caption="Kia Syros EV — Excel MIDC reference against the Simulink model, 0–24 s comparison."><img src="assets/midc-comparison.png" alt="Comparison figure between Excel MIDC data and the Simulink model." loading="lazy"></button><figcaption><span>04 / COMPARISON</span>Excel MIDC reference vs model · 0–24 s</figcaption></figure>
-      </div>
-
-      <div class="run-table-wrap reveal">
-        <table class="run-table">
-          <caption>Run metadata</caption>
-          <tbody>
-            <tr><th scope="row">Model</th><td><code>twin/SyrosEV_HighFidelity.slx</code></td><th scope="row">Run</th><td>0–24 s validation</td></tr>
-            <tr><th scope="row">Log source</th><td><code>twin/twin_simulation_0_24.mat</code></td><th scope="row">Logged sample</th><td>1 ms · 24,001 samples</td></tr>
-            <tr><th scope="row">Display sample</th><td>10 ms · 2,401 points</td><th scope="row">Reference</th><td>MIDC speed profile</td></tr>
-            <tr><th scope="row">Figure source</th><td><code>twin/figures_high_fidelity</code></td><th scope="row">Comparison</th><td><code>twin/midc_reference_comparison.csv</code></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="section section-method" id="method">
-      <div class="section-head reveal">
-        <p class="section-kicker">03 / METHOD</p>
-        <div class="section-heading">
-          <h2>From workbook<br><em>to wheel.</em></h2>
-          <p>The model is traceable to the unit workbooks and the parameters in <code>twin/high_fidelity_init.m</code>. The values below are the working set used by the displayed model; representative assumptions are labelled as such in the repository.</p>
-        </div>
-      </div>
-
-      <div class="method-grid">
-        <article class="method-card reveal"><span class="method-index">01</span><h3>Drive cycle</h3><p>MIDC is injected as a speed reference. A <code>MIDC_Test</code> switch selects the cycle or a constant-speed test; the speed PI produces a torque request that is limited before the FOC loop.</p><span class="tag">1,180 s · 1 s reference</span></article>
-        <article class="method-card reveal"><span class="method-index">02</span><h3>Plant</h3><p>The road load uses vehicle mass, rolling resistance, aero drag, gear ratio and wheel radius. The PMSM and inverter are switched physical models, so conduction and switching effects remain in the loop.</p><span class="tag">m = 1,600 kg · Cd = 0.34</span></article>
-        <article class="method-card reveal"><span class="method-index">03</span><h3>Evidence</h3><p>Outputs are logged to one workspace signal and split into white-background diagnostic figures. The inspection path is deliberately small: source model → run artifact → chart → caveat.</p><span class="tag">11 signals · 1 run</span></article>
-      </div>
-
-      <div class="parameter-layout reveal">
-        <div class="parameter-intro">
-          <p class="panel-kicker">WORKING SET</p>
-          <h3 class="panel-title">The numbers behind the shape</h3>
-          <p>These are not scraped from a marketing sheet. The model uses the workbook-derived values below, with calibrated or assumed inverter and thermal parameters documented in the twin folder.</p>
-          <a class="text-link" href="https://github.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles/blob/main/twin/ASSUMPTIONS.md" target="_blank" rel="noopener">Read assumptions <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="parameter-table-wrap">
-          <table class="parameter-table">
-            <thead><tr><th>Subsystem</th><th>Parameter</th><th>Value</th></tr></thead>
-            <tbody>
-              <tr><td>Vehicle</td><td>Test mass / Cd / area</td><td>1,600 kg / 0.34 / 2.56 m²</td></tr>
-              <tr><td>Vehicle</td><td>Wheel radius / gear</td><td>0.33415 m / 10:1</td></tr>
-              <tr><td>Pack</td><td>Configuration / nominal voltage</td><td>109S2P / 398.613 V</td></tr>
-              <tr><td>Pack</td><td>Capacity / resistance</td><td>129.2 Ah / 66.352 mΩ</td></tr>
-              <tr><td>Motor</td><td>Pole pairs / peak power</td><td>4 / 126 kW</td></tr>
-              <tr><td>Motor</td><td>Peak torque / speed</td><td>255 N·m / 14,290 rpm</td></tr>
-              <tr><td>Inverter</td><td>Topology / switching</td><td>2-level IGBT / 10 kHz</td></tr>
-              <tr><td>Inverter</td><td>DC-link capacitance</td><td>1,000 µF</td></tr>
-              <tr><td>Control</td><td>Current loop</td><td>Field-oriented · d/q</td></tr>
-              <tr><td>Solver</td><td>Saved-model step</td><td>FixedStep 5 µs</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="method-callout reveal">
-        <span class="callout-mark">!</span>
-        <div><strong>Read the units before the headline.</strong><p>The 24 s window starts at standstill; the reference is still 0 until 12 s. Short-window energy and SOC deltas are evidence of numerical and electrical behaviour, not a replacement for the full 1,180 s MIDC result.</p></div>
-      </div>
-    </section>
-
-    <section class="section section-live" id="live">
-      <div class="live-glow" aria-hidden="true"></div>
-      <div class="section-head reveal">
-        <p class="section-kicker section-kicker-light">04 / LIVE TEST</p>
-        <div class="section-heading">
-          <h2>Pages shows the evidence.<br><em>Codespaces runs the next experiment.</em></h2>
-          <p>GitHub Pages is static hosting: it can serve this page, the figures and the recorded data, but it cannot execute MATLAB or Simulink. A real live test runs in a Codespace or on a machine with a valid MathWorks license.</p>
-        </div>
-      </div>
-
-      <div class="platform-banner reveal">
-        <span class="platform-icon" aria-hidden="true">↯</span>
-        <div><strong>Platform boundary, stated plainly.</strong><p>No Simulink binary runs inside a GitHub Pages deployment. The button below opens a Codespace; MATLAB installation and activation remain your licensed responsibility. If you do not have a license, use MATLAB Online instead — this page cannot bypass either requirement. <a href="https://github.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles/blob/main/CODESPACES.md" target="_blank" rel="noopener">Read the full Codespaces runbook ↗</a></p></div>
-      </div>
-
-      <div class="live-grid">
-        <div class="live-steps reveal">
-          <div class="step-head"><span class="panel-kicker">THE LIVE PATH</span><span class="step-badge">4 STEPS</span></div>
-          <ol class="step-list">
-            <li>
-              <span class="step-num">01</span>
-              <div><h3>Open a free-tier Codespace</h3><p>Use the launch button. Choose the <strong>2-core</strong> machine and do not enable prebuilds. The devcontainer is deliberately minimal.</p>
-                <a class="button button-primary" href="https://codespaces.new/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles?quickstart=1" target="_blank" rel="noopener">Launch Codespace <span aria-hidden="true">↗</span></a>
-                <p class="code-note">The Pages site and repository are public. A live Simulink run still needs a licensed MATLAB installation on the Codespace.</p>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">02</span>
-              <div><h3>Check what is installed</h3><p>The container does not bundle MATLAB — it is proprietary and cannot be redistributed. Check for an existing licensed installation first.</p>
-                <div class="code-row"><code>bash scripts/check_live_matlab.sh</code><button class="copy-button" data-copy="bash scripts/check_live_matlab.sh">Copy</button></div>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">03</span>
-              <div><h3>Attach a licensed MATLAB</h3><p>If the check fails, install/activate MATLAB with your MathWorks entitlement. The helper refuses to silently download a multi-gigabyte licensed product.</p>
-                <div class="code-row"><code>bash scripts/install_matlab.sh</code><button class="copy-button" data-copy="bash scripts/install_matlab.sh">Copy</button></div>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">04</span>
-              <div><h3>Run the live test</h3><p>Runs a 2 s constant-speed step through the switched model, prints a KPI summary and writes plots and a MAT file to <code>live-results/</code>. Never launch the full 1,180 s run in a free Codespace.</p>
-                <div class="code-row"><code>bash scripts/run_live_test.sh</code><button class="copy-button" data-copy="bash scripts/run_live_test.sh">Copy</button></div>
-                <div class="code-row code-row-muted"><code>matlab -batch "run('scripts/live_simulink_test.m')"</code><button class="copy-button" data-copy="matlab -batch &quot;run('scripts/live_simulink_test.m')&quot;">Copy</button></div>
-              </div>
-            </li>
-          </ol>
-          <p class="live-footnote">The script opens <code>twin/SyrosEV_HighFidelity.slx</code> through the model’s init script and uses the existing reduced-run parameter path. It does not modify the saved model.</p>
-        </div>
-
-        <aside class="live-aside">
-          <div class="aside-card reveal">
-            <p class="panel-kicker">FREE-TIER GUARDRAILS</p>
-            <h3>No payment method.<br>No surprise bill.</h3>
-            <ul class="guardrail-list">
-              <li><span>Machine</span><strong>2-core · 8 GB</strong></li>
-              <li><span>Included compute</span><strong>120 core-hours / month</strong></li>
-              <li><span>Included storage</span><strong>15 GB-month / month</strong></li>
-              <li><span>Idle timeout</span><strong>30 minutes</strong></li>
-              <li><span>Retention</span><strong>30 days</strong></li>
-              <li><span>Prebuilds</span><strong>Off</strong></li>
-            </ul>
-            <p class="aside-note">Keep no payment method on file. If the quota runs out, Codespaces blocks usage instead of billing; export work before that point.</p>
-          </div>
-
-          <div class="aside-card reveal">
-            <p class="panel-kicker">LIFECYCLE</p>
-            <h3>30-day retention.</h3>
-            <p>Stopped Codespaces are automatically deleted after <strong>30 days</strong>. Delete the Codespace after the live test to preserve the 15 GB-month free storage allowance.</p>
-          </div>
-
-          <div class="aside-card aside-card-soft reveal">
-            <p class="panel-kicker">NO LICENSE?</p>
-            <h3>Use the browser, not a fake runtime.</h3>
-            <p>Open the model in MATLAB Online and run the same reduced test there. The github.io page remains the evidence layer.</p>
-            <a class="text-link" href="https://matlab.mathworks.com/" target="_blank" rel="noopener">Open MATLAB Online <span aria-hidden="true">↗</span></a>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section class="section section-model" id="model">
-      <div class="section-head reveal">
-        <p class="section-kicker">05 / PROVENANCE</p>
-        <div class="section-heading">
-          <h2>Open the model,<br><em>not a screenshot.</em></h2>
-          <p>The page is a presentation layer. The source of truth stays in the repository: the Simulink model, the init script, the logged MAT artifact, the CSV comparison and the figures. Every chart here is derived from those files.</p>
-        </div>
-      </div>
-
-      <div class="model-grid">
-        <a class="model-card model-card-main reveal" href="assets/SyrosEV_HighFidelity.slx" download>
-          <span class="model-type">SIMULINK / SIMSCAPE</span>
-          <h3>SyrosEV_HighFidelity.slx</h3>
-          <p>The retained model: battery, DC link, IGBT converter, PMSM, FOC, gear, road load, thermal path and logging.</p>
-          <span class="model-link">Download model <span aria-hidden="true">↓</span></span>
+      <div class="entry-grid">
+        <a class="entry-card entry-card-live reveal" href="web-twin.html">
+          <span class="entry-no">01 / WEB</span>
+          <h3>Web twin</h3>
+          <p>Change speed, grade, mass and state of charge. Run a launch, a cruise, a hill climb or a range estimate and watch the car respond.</p>
+          <div class="entry-art entry-art-web" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i></div>
+          <span class="entry-link">Drive the low-fidelity twin <span aria-hidden="true">↗</span></span>
         </a>
-        <a class="model-card reveal" href="#method">
-          <span class="model-type">MODEL NOTES</span>
-          <h3>Configuration</h3>
-          <p>Configuration, working parameters and the modelling decisions behind the displayed run.</p>
-          <span class="model-link">Read the method <span aria-hidden="true">↓</span></span>
+        <a class="entry-card reveal" href="evidence.html">
+          <span class="entry-no">02 / RECORD</span>
+          <h3>Evidence</h3>
+          <p>The 0–24 s recorded Simulink run: speed tracking, torque, pack voltage and current, SOC, temperature and the Excel comparison.</p>
+          <img class="entry-thumb" src="assets/vehicle-tracking.png" alt="Recorded vehicle-tracking figure." loading="lazy">
+          <span class="entry-link">Inspect the signals <span aria-hidden="true">↗</span></span>
         </a>
-        <a class="model-card reveal" href="#evidence">
-          <span class="model-type">CAVEATS</span>
-          <h3>What was assumed</h3>
-          <p>Representative parameters and the boundaries of the current model, stated on the evidence page.</p>
-          <span class="model-link">Read the caveats <span aria-hidden="true">↓</span></span>
-        </a>
-        <a class="model-card reveal" href="data/run-24s.json" download>
-          <span class="model-type">WEB DATA</span>
-          <h3>run-24s.json</h3>
-          <p>The downsampled, actual 0–24 s series used by the signal explorer on this page.</p>
-          <span class="model-link">Download JSON <span aria-hidden="true">↓</span></span>
+        <a class="entry-card entry-card-dark reveal" href="local.html">
+          <span class="entry-no">03 / LOCAL</span>
+          <h3>Full model</h3>
+          <p>Run the saved Simulink/Simscape model locally. The helper finds MATLAB, checks the required products and prints the exact command.</p>
+          <div class="entry-terminal" aria-hidden="true"><span>› checking for MATLAB...</span><span class="terminal-ok">found · R2025a</span><span class="terminal-ok">Simulink · Simscape</span><span class="terminal-cmd">run('scripts/live_simulink_test.m')</span></div>
+          <span class="entry-link">Open the local runner <span aria-hidden="true">↗</span></span>
         </a>
       </div>
+    </section>
 
-      <div class="provenance-row reveal">
-        <div><span class="provenance-label">REPOSITORY</span><a href="https://github.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles" target="_blank" rel="noopener">Anmol-G-K / Systems-Engineering-for-Electric-Vehicles ↗</a></div>
-        <div><span class="provenance-label">COURSE</span><span>23EEE361 · Systems Engineering for EVs · Team T11</span></div>
-        <div><span class="provenance-label">BUILD</span><span>Static GitHub Pages · no server-side compute</span></div>
+    <section class="section section-atlas" id="system">
+      <div class="section-head reveal">
+        <p class="section-kicker">02 / THE SYSTEM</p>
+        <div class="section-heading">
+          <h2>The car,<br><em>drawn through.</em></h2>
+          <p>The browser twin uses the same battery, inverter, motor, gear and road parameters as the full model, but replaces the switched physical network with a reduced-order longitudinal simulation.</p>
+        </div>
+      </div>
+      <figure class="landing-atlas reveal">
+        <button class="diagram-button" data-lightbox="assets/traction-chain.svg" data-caption="Kia Syros EV — traction-chain atlas. Illustrative, not to scale.">
+          <span class="diagram-frame"><img src="assets/traction-chain.svg" alt="Illustrated Kia Syros EV traction chain: battery, DC link, IGBT bridge, PMSM, gear and road wheel."></span>
+        </button>
+        <figcaption class="diagram-caption"><span>KIA SYROS EV · X-LINE ER</span><span>High-voltage DC, three-phase AC, mechanical and FOC paths</span></figcaption>
+        <div class="diagram-legend" aria-label="Diagram legend">
+          <span><i class="key-line key-hv"></i>HV DC</span><span><i class="key-line key-ac"></i>3-phase AC</span><span><i class="key-line key-mech"></i>Mechanical</span><span><i class="key-line key-control"></i>FOC / PWM</span>
+        </div>
+      </figure>
+    </section>
+
+    <section class="section section-evidence" id="measured">
+      <div class="section-head reveal">
+        <p class="section-kicker">03 / MEASURED</p>
+        <div class="section-heading">
+          <h2>Recorded,<br><em>not replayed.</em></h2>
+          <p>The evidence page is the factual layer: 24,001 logged samples from the saved model, not a browser approximation. The web twin is clearly labelled low fidelity.</p>
+        </div>
+      </div>
+      <div class="kpi-grid reveal">
+        <article class="kpi"><span class="kpi-label">Distance</span><strong class="kpi-value">45.2</strong><span class="kpi-unit">m</span><span class="kpi-note">0–24 s run</span></article>
+        <article class="kpi"><span class="kpi-label">Peak torque</span><strong class="kpi-value">94.6</strong><span class="kpi-unit">N·m</span><span class="kpi-note">recorded command</span></article>
+        <article class="kpi"><span class="kpi-label">Peak current</span><strong class="kpi-value">43.4</strong><span class="kpi-unit">A</span><span class="kpi-note">abs. pack current</span></article>
+        <article class="kpi"><span class="kpi-label">Final SOC</span><strong class="kpi-value">89.86</strong><span class="kpi-unit">%</span><span class="kpi-note">Coulomb count</span></article>
+      </div>
+      <div class="landing-evidence-actions reveal"><a class="button button-primary" href="evidence.html">Open the evidence lab <span aria-hidden="true">↗</span></a><a class="text-link" href="data/run-24s.json" download>Download the web data ↓</a></div>
+    </section>
+
+    <section class="section section-local-band" id="local">
+      <div class="landing-local reveal">
+        <div><p class="section-kicker">04 / LOCAL</p><h2>The exact model<br><em>stays exact.</em></h2><p>The browser cannot execute Simulink. The local runner scripts check for MATLAB on Windows, macOS or Linux, verify Simulink/Simscape and suggest the command to run the saved model.</p><a class="button button-primary" href="local.html">Check local MATLAB <span aria-hidden="true">↗</span></a></div>
+        <div class="local-code-card" aria-label="Local runner commands"><span class="panel-kicker">NO CODESPACE REQUIRED</span><code>powershell -ExecutionPolicy Bypass -File scripts/check_local_matlab.ps1</code><code>bash scripts/check_local_matlab.sh</code><span class="local-code-note">The script only runs the model when you pass <code>--run</code> or <code>-Run</code>.</span></div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div><span class="brand-mark brand-mark-small" aria-hidden="true">S</span><strong>Syros EV Digital Twin</strong><p>Battery-to-road evidence, with the model still open.</p></div>
-      <div class="footer-links"><a href="#overview">Back to top ↑</a><a href="#live">Live test</a><a href="https://github.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles" target="_blank" rel="noopener">GitHub ↗</a></div>
+      <div><span class="brand-mark brand-mark-small" aria-hidden="true">S</span><strong>Syros EV Digital Twin</strong><p>Three levels. One vehicle.</p></div>
+      <div class="footer-links"><a href="index.html">Home</a><a href="web-twin.html">Web twin</a><a href="evidence.html">Evidence</a><a href="local.html">Local model</a><a href="https://github.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles" target="_blank" rel="noopener">GitHub ↗</a></div>
     </div>
   </footer>
 
-  <dialog class="lightbox" id="lightbox">
-    <button class="lightbox-close" id="lightboxClose" aria-label="Close figure">×</button>
-    <img id="lightboxImage" alt="">
-    <p id="lightboxCaption"></p>
-  </dialog>
-
+  <dialog class="lightbox" id="lightbox"><button class="lightbox-close" id="lightboxClose" aria-label="Close figure">×</button><img id="lightboxImage" alt=""><p id="lightboxCaption"></p></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard.</div>
-  <script src="app.js" defer></script>
+  <script src="site.js" defer></script>
 </body>
 </html>

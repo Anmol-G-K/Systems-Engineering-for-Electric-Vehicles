@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071d2b">
+  <meta name="description" content="Detect a local MATLAB install, check Simulink and Simscape, and run the Kia Syros EV digital twin on your own machine.">
+  <link rel="canonical" href="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/local.html">
+  <title>Run the exact model locally — Syros EV Digital Twin</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Syros EV digital twin home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy"><strong>SYROS</strong><small>EV DIGITAL TWIN / T11</small></span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Pages">
+        <a href="index.html">Home</a>
+        <a href="web-twin.html">Web twin</a>
+        <a href="evidence.html">Evidence</a>
+        <a href="local.html" class="is-active">Local model</a>
+      </nav>
+      <a class="header-cta" href="web-twin.html">Open web twin <span aria-hidden="true">↗</span></a>
+      <button class="nav-toggle" id="navToggle" aria-controls="siteNav" aria-expanded="false">Menu</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-dark">
+      <div class="page-hero-inner">
+        <p class="section-kicker section-kicker-light">LOCAL / EXACT MODEL</p>
+        <div class="page-hero-grid">
+          <div>
+            <h1>Run the exact model.<br><em>On your machine.</em></h1>
+            <p>The GitHub page cannot execute Simulink. This page gives you two local helpers that find MATLAB, check the required products, and suggest — or run — the saved model.</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#scripts">Get the detector <span aria-hidden="true">↓</span></a>
+              <a class="button button-quiet" href="web-twin.html">Use the web twin instead <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="local-status-card">
+            <div class="local-status-head"><span class="status-dot is-live"></span> LOCAL CHECK / OFFLINE</div>
+            <div class="local-terminal">
+              <span class="terminal-muted">$ git clone …</span>
+              <span class="terminal-muted">$ powershell -File scripts/check_local_matlab.ps1</span>
+              <span class="terminal-ok">MATLAB found · R2025a</span>
+              <span class="terminal-ok">Simulink · Simscape</span>
+              <span class="terminal-cmd">→ run('scripts/live_simulink_test.m')</span>
+            </div>
+            <p>No browser fingerprinting. No cloud dependency. The script only reads the local install.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-local" id="scripts">
+      <div class="section-head reveal">
+        <p class="section-kicker">01 / DETECT</p>
+        <div class="section-heading">
+          <h2>One command.<br><em>Two platforms.</em></h2>
+          <p>Clone the repository first. The detectors expect to run from the repository root and look for <code>twin/SyrosEV_HighFidelity.slx</code> before suggesting the model command.</p>
+        </div>
+      </div>
+
+      <div class="clone-card reveal">
+        <span class="panel-kicker">GET THE REPOSITORY</span>
+        <code>git clone https://github.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles.git</code>
+        <code>cd Systems-Engineering-for-Electric-Vehicles</code>
+        <button class="copy-button copy-button-light" data-copy="git clone https://github.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles.git">Copy clone command</button>
+      </div>
+
+      <div class="local-grid">
+        <article class="local-card reveal">
+          <span class="local-os">WINDOWS / POWERSHELL</span>
+          <h3>Check MATLAB</h3>
+          <p>Looks on PATH and in the standard <code>Program Files\MATLAB</code> locations. It prints the detected executable and the exact run command.</p>
+          <div class="code-row code-row-light"><code>powershell -ExecutionPolicy Bypass -File scripts/check_local_matlab.ps1</code><button class="copy-button copy-button-light" data-copy="powershell -ExecutionPolicy Bypass -File scripts/check_local_matlab.ps1">Copy</button></div>
+          <div class="code-row code-row-light"><code>powershell -ExecutionPolicy Bypass -File scripts/check_local_matlab.ps1 -Run</code><button class="copy-button copy-button-light" data-copy="powershell -ExecutionPolicy Bypass -File scripts/check_local_matlab.ps1 -Run">Copy</button></div>
+          <a class="text-link" href="https://raw.githubusercontent.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles/main/scripts/check_local_matlab.ps1" target="_blank" rel="noopener">View the PowerShell script <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="local-card reveal">
+          <span class="local-os">MACOS / LINUX</span>
+          <h3>Check MATLAB</h3>
+          <p>Looks on PATH and in the usual Applications, <code>/usr/local</code>, <code>/opt</code> and home installations. It does the same product check.</p>
+          <div class="code-row code-row-light"><code>bash scripts/check_local_matlab.sh</code><button class="copy-button copy-button-light" data-copy="bash scripts/check_local_matlab.sh">Copy</button></div>
+          <div class="code-row code-row-light"><code>bash scripts/check_local_matlab.sh --run</code><button class="copy-button copy-button-light" data-copy="bash scripts/check_local_matlab.sh --run">Copy</button></div>
+          <a class="text-link" href="https://raw.githubusercontent.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles/main/scripts/check_local_matlab.sh" target="_blank" rel="noopener">View the shell script <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+
+      <div class="local-steps reveal">
+        <div class="step-head"><span class="panel-kicker">WHAT HAPPENS</span><span class="step-badge">SAFE BY DEFAULT</span></div>
+        <ol class="step-list step-list-light">
+          <li><span class="step-num">01</span><div><h3>Find MATLAB</h3><p>The detector checks PATH and common installation roots. It does not install anything or send telemetry.</p></div></li>
+          <li><span class="step-num">02</span><div><h3>Check products</h3><p>It runs a short <code>ver</code> query and reports whether Simulink and Simscape are present.</p></div></li>
+          <li><span class="step-num">03</span><div><h3>Suggest the command</h3><p>Without <code>-Run</code> / <code>--run</code>, it prints the exact MATLAB command and stops.</p></div></li>
+          <li><span class="step-num">04</span><div><h3>Run the smoke test</h3><p>With the run flag, it executes the 2 s constant-speed live test and writes plots and a MAT file to <code>live-results/</code>.</p></div></li>
+        </ol>
+      </div>
+
+      <div class="method-callout reveal">
+        <span class="callout-mark">!</span>
+        <div><strong>No licence?</strong><p>The browser cannot run Simulink and this page does not bypass licensing. Use <a href="https://matlab.mathworks.com/" target="_blank" rel="noopener">MATLAB Online</a>, or the <a href="web-twin.html">low-fidelity web twin</a> for an immediate interactive demonstration.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><span class="brand-mark brand-mark-small" aria-hidden="true">S</span><strong>Syros EV Digital Twin</strong><p>Three levels. One vehicle.</p></div>
+      <div class="footer-links"><a href="index.html">Home</a><a href="web-twin.html">Web twin</a><a href="evidence.html">Evidence</a><a href="local.html">Local model</a><a href="https://github.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard.</div>
+  <script src="site.js" defer></script>
+</body>
+</html>

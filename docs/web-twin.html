@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071d2b">
+  <meta name="description" content="Low-fidelity interactive Kia Syros EV digital twin: launch, cruise, grade and range simulations in the browser.">
+  <link rel="canonical" href="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/web-twin.html">
+  <title>Web twin — low-fidelity Kia Syros EV simulation</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Syros EV digital twin home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy"><strong>SYROS</strong><small>EV DIGITAL TWIN / T11</small></span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Pages">
+        <a href="index.html">Home</a>
+        <a href="web-twin.html" class="is-active">Web twin</a>
+        <a href="evidence.html">Evidence</a>
+        <a href="local.html">Local model</a>
+      </nav>
+      <a class="header-cta" href="local.html">Run the full model <span aria-hidden="true">↗</span></a>
+      <button class="nav-toggle" id="navToggle" aria-controls="siteNav" aria-expanded="false">Menu</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero page-hero-dark web-hero">
+      <div class="page-hero-inner">
+        <p class="section-kicker section-kicker-light">WEB TWIN / LOW FIDELITY</p>
+        <div class="page-hero-grid">
+          <div>
+            <h1>Drive the idea.<br><em>Before the exact run.</em></h1>
+            <p>A reduced-order longitudinal twin that runs in this browser. Change the scenario, speed, grade and vehicle state; the car accelerates, climbs, consumes energy and recovers under regen.</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#simulator">Open the simulator <span aria-hidden="true">↓</span></a>
+              <a class="button button-quiet" href="evidence.html">See the exact evidence <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="web-hero-card">
+            <div class="local-status-head"><span class="status-dot is-live"></span> BROWSER MODEL / ACTIVE</div>
+            <div class="web-hero-facts">
+              <div><strong>0–100</strong><span>launch simulation</span></div>
+              <div><strong>80 km/h</strong><span>range estimate</span></div>
+              <div><strong>grade</strong><span>load simulation</span></div>
+            </div>
+            <p>Not the Simulink model. A clear, fast approximation for exploring the vehicle’s feature envelope.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-web-twin" id="simulator">
+      <div class="web-twin-layout">
+        <aside class="sim-controls reveal">
+          <div class="sim-control-head"><p class="panel-kicker">SIMULATION INPUT</p><span class="status-dot"></span></div>
+
+          <div class="control-block">
+            <span class="control-label">Scenario</span>
+            <div class="scenario-buttons" role="group" aria-label="Simulation scenario">
+              <button class="scenario is-active" data-scenario="launch">Launch</button>
+              <button class="scenario" data-scenario="cruise">Cruise</button>
+              <button class="scenario" data-scenario="grade">Grade</button>
+              <button class="scenario" data-scenario="range">Range</button>
+            </div>
+          </div>
+
+          <label class="slider-field" for="targetSpeed">
+            <span>Target speed <output id="targetSpeedOut">80 km/h</output></span>
+            <input id="targetSpeed" type="range" min="30" max="130" value="80" step="1" disabled>
+          </label>
+          <label class="slider-field" for="grade">
+            <span>Grade <output id="gradeOut">0%</output></span>
+            <input id="grade" type="range" min="-8" max="8" value="0" step="1" disabled>
+          </label>
+          <label class="slider-field" for="soc">
+            <span>Initial SOC <output id="socOut">90%</output></span>
+            <input id="soc" type="range" min="20" max="100" value="90" step="1">
+          </label>
+
+          <details class="vehicle-details">
+            <summary>Vehicle parameters</summary>
+            <label class="slider-field" for="mass"><span>Mass <output id="massOut">1,600 kg</output></span><input id="mass" type="range" min="1400" max="1900" value="1600" step="25"></label>
+            <label class="slider-field" for="cd"><span>Cd <output id="cdOut">0.34</output></span><input id="cd" type="range" min="0.28" max="0.42" value="0.34" step="0.01"></label>
+          </details>
+
+          <div class="sim-actions">
+            <button class="button button-primary" id="runSim">Run scenario <span aria-hidden="true">▶</span></button>
+            <button class="button button-outline-dark" id="resetSim">Reset</button>
+          </div>
+          <p class="sim-note">50 ms integration step. Low-fidelity model, not the switched Simscape run.</p>
+        </aside>
+
+        <div class="sim-main">
+          <div class="sim-stage reveal" id="simStage">
+            <div class="sim-stage-top"><span>KIA SYROS EV · WEB TWIN</span><span id="simStatus"><span class="status-dot"></span> READY</span></div>
+            <div class="sim-road" id="simRoad">
+              <div class="road-far"></div>
+              <div class="road-line"></div>
+              <svg class="twin-car" id="twinCar" viewBox="0 0 220 86" role="img" aria-label="Stylised Kia Syros EV moving on a road">
+                <path d="M15 58c8-12 23-16 39-17l20-13c12-8 26-11 42-10l35 3c17 2 28 8 35 18l9 10c5 6 7 10 7 15H12c0-6 1-9 3-16z" fill="#f1e6d3"/>
+                <path d="M79 41l18-11c10-6 21-8 33-8l22 2c8 1 14 4 19 9l12 12-58 2z" fill="#173847"/>
+                <path d="M96 39l13-7 22-2 11 1 9 8z" fill="#cfe7e1"/>
+                <path d="M153 38l24 1 15 11-29 1z" fill="#244b59"/>
+                <circle cx="55" cy="66" r="15" fill="#071d2b"/><circle cx="55" cy="66" r="8" fill="#30454d"/><circle cx="55" cy="66" r="3" fill="#f1e6d3"/>
+                <circle cx="174" cy="66" r="15" fill="#071d2b"/><circle cx="174" cy="66" r="8" fill="#30454d"/><circle cx="174" cy="66" r="3" fill="#f1e6d3"/>
+                <path d="M199 47l10 4" stroke="#ed6a36" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <div class="road-shine" aria-hidden="true"></div>
+            </div>
+            <div class="sim-gauges">
+              <div class="sim-gauge"><span class="gauge-label">SPEED</span><strong id="liveSpeed">0</strong><small>km/h</small></div>
+              <div class="sim-gauge"><span class="gauge-label">SOC</span><strong id="liveSoc">90</strong><small>%</small></div>
+              <div class="sim-gauge"><span class="gauge-label">TORQUE</span><strong id="liveTorque">0</strong><small>N·m</small></div>
+            </div>
+          </div>
+
+          <div class="sim-kpis reveal">
+            <div class="sim-kpi"><span>Distance</span><strong id="kpiDistance">—</strong><small>km</small></div>
+            <div class="sim-kpi"><span>Energy</span><strong id="kpiEnergy">—</strong><small>Wh</small></div>
+            <div class="sim-kpi"><span>Consumption</span><strong id="kpiConsumption">—</strong><small>Wh/km</small></div>
+            <div class="sim-kpi"><span>Peak current</span><strong id="kpiCurrent">—</strong><small>A</small></div>
+            <div class="sim-kpi"><span>Peak torque</span><strong id="kpiTorque">—</strong><small>N·m</small></div>
+            <div class="sim-kpi"><span>Final SOC</span><strong id="kpiSoc">—</strong><small>%</small></div>
+          </div>
+
+          <div class="sim-chart-grid" aria-label="Simulation charts">
+            <div class="sim-chart-card"><div class="sim-chart-head"><span>Speed</span><small id="speedChartUnit">km/h</small></div><div class="sim-chart-frame"><canvas id="speedChart"></canvas></div></div>
+            <div class="sim-chart-card"><div class="sim-chart-head"><span>Motor torque</span><small>N·m</small></div><div class="sim-chart-frame"><canvas id="torqueChart"></canvas></div></div>
+            <div class="sim-chart-card"><div class="sim-chart-head"><span>Pack current</span><small>A</small></div><div class="sim-chart-frame"><canvas id="currentChart"></canvas></div></div>
+            <div class="sim-chart-card"><div class="sim-chart-head"><span>State of charge</span><small>%</small></div><div class="sim-chart-frame"><canvas id="socChart"></canvas></div></div>
+          </div>
+
+          <div class="sim-feature-row reveal">
+            <div class="sim-feature"><span class="feature-label">0–100 km/h</span><strong id="feature0100">—</strong><small>launch result</small></div>
+            <div class="sim-feature"><span class="feature-label">Range @ 80 km/h</span><strong id="featureRange">—</strong><small>estimated km</small></div>
+            <div class="sim-feature"><span class="feature-label">Top speed</span><strong id="featureTop">—</strong><small>power-limited estimate</small></div>
+            <div class="sim-feature"><span class="feature-label">Grade climb</span><strong id="featureGrade">—</strong><small>at selected grade</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-web-about">
+      <div class="section-head reveal">
+        <p class="section-kicker">THE REDUCED MODEL</p>
+        <div class="section-heading">
+          <h2>Fast enough<br><em>to feel the car.</em></h2>
+          <p>This is a longitudinal, reduced-order model: mass, aero, rolling resistance, gear ratio, torque limits and pack energy. It is intentionally not a replacement for the switched Simulink model on the evidence page.</p>
+        </div>
+      </div>
+      <div class="web-about-grid reveal">
+        <div><span class="about-no">01</span><h3>Performance</h3><p>Launch and top-speed estimates use the same mass, tyre radius, gear ratio and motor limits as the twin.</p></div>
+        <div><span class="about-no">02</span><h3>Energy</h3><p>Pack current, voltage droop and SOC are approximated from traction power and a pack resistance. Temperature is a lumped effect.</p></div>
+        <div><span class="about-no">03</span><h3>Chassis load</h3><p>Grade and road load change the force demand. The car responds; this is the part a spreadsheet cannot show.</p></div>
+      </div>
+      <div class="web-disclaimer reveal">Low-fidelity browser model · exact Simulink evidence is separate · local MATLAB runner available</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><span class="brand-mark brand-mark-small" aria-hidden="true">S</span><strong>Syros EV Digital Twin</strong><p>Three levels. One vehicle.</p></div>
+      <div class="footer-links"><a href="index.html">Home</a><a href="web-twin.html">Web twin</a><a href="evidence.html">Evidence</a><a href="local.html">Local model</a><a href="https://github.com/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </div>
+  </footer>
+  <script src="site.js" defer></script>
+  <script src="web-twin.js" defer></script>
+</body>
+</html>
