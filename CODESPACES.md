@@ -12,7 +12,7 @@ Use the setup below and keep a payment method off the GitHub account.
 | Included compute | **120 core-hours/month** → 60 active hours at 2 cores |
 | Included storage | **15 GB-month/month** |
 | Idle timeout | **30 minutes** |
-| Default retention | **0–30 days** (GitHub cap) |
+| Default retention | **30 days** |
 | Prebuilds | **Off** |
 | MATLAB | Not bundled; licensed installation required |
 | Payment method | **Do not add one**; quota exhaustion blocks use instead of billing |
@@ -20,17 +20,15 @@ Use the setup below and keep a payment method off the GitHub account.
 Official limits, retrieved for this implementation:
 
 - [Codespaces billing and included quotas](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)
-- [Automatic deletion of codespaces — 0–30 days](https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces)
+- [Automatic deletion of codespaces](https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces)
 
-## 45-day request: platform limit
+## 30-day retention
 
-A **45-day automatic expiry cannot be set**. GitHub's hard maximum retention is **30 days**, and the UI/CLI/API accept only 0–30 days. There is no repository-level setting that raises it. The implementation therefore uses the documented maximum only when needed and recommends the free-tier-safe setting:
+Stopped Codespaces are automatically deleted after **30 days**. Delete the Codespace after the live test to preserve the 15 GB-month free storage allowance; do not use “Keep codespace” for a long-lived demo.
 
-- **For strict free-tier storage:** set retention to **0 days** (delete when stopped) or **1 day**.
-- **For a longer review window:** set **30 days**; this is the maximum GitHub allows.
-- **Never use “Keep codespace”** for a long-lived demo; it defeats automatic deletion and continues consuming the 15 GB-month storage allowance.
+Set the account-level default here:
 
-If a 45-day review window is non-negotiable, use a calendar reminder/export the run artifacts and manually recreate a Codespace later. There is no honest way to make GitHub auto-delete a Codespace at day 45.
+<https://github.com/settings/codespaces>
 
 ## Create a Codespace
 
@@ -52,9 +50,19 @@ gh codespace create \
   --retention-period 30
 ```
 
-Set the account-level retention to 0–1 day if storage strictness matters more than the review window:
+Set the account-level retention to **30 days** here:
 
 <https://github.com/settings/codespaces>
+
+## One-command check
+
+After the container is ready:
+
+```bash
+bash scripts/codespaces_verify.sh
+```
+
+This checks the model and evidence bundle, validates the site JavaScript/JSON/shell, then runs the actual 15 s Simulink test if a licensed MATLAB is available.
 
 ## Live Simulink test
 

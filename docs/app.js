@@ -512,7 +512,7 @@
     const image = $("#lightboxImage");
     const caption = $("#lightboxCaption");
     if (!dialog || !image || !caption) return;
-    $$(".figure-button").forEach(button => {
+    $$(".figure-button, .diagram-button").forEach(button => {
       button.addEventListener("click", () => {
         image.src = button.dataset.lightbox;
         image.alt = button.querySelector("img")?.alt || "";

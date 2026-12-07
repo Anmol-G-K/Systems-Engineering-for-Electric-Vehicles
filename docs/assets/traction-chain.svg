@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="atlasTitle atlasDesc">
+  <title id="atlasTitle">Kia Syros EV traction-chain atlas</title>
+  <desc id="atlasDesc">An illustrated powertrain: a 109S2P battery pack feeds a DC-link capacitor and a two-level IGBT bridge, which drives a four-pole permanent-magnet motor through a 10:1 gear to the road wheel. High-voltage DC, three-phase AC and mechanical paths are drawn separately.</desc>
+  <defs>
+    <pattern id="atlasGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#d9d1c4" stroke-width=".65" opacity=".55"/>
+    </pattern>
+    <linearGradient id="batteryCase" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#e8e0d3"/>
+    </linearGradient>
+    <linearGradient id="cellFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2cb3a4"/>
+      <stop offset="1" stop-color="#0b6f69"/>
+    </linearGradient>
+    <linearGradient id="inverterFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#eee7db"/>
+    </linearGradient>
+    <linearGradient id="motorRotor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#183b47"/>
+      <stop offset="1" stop-color="#071d2b"/>
+    </linearGradient>
+    <linearGradient id="hvLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ed6a36"/>
+      <stop offset="1" stop-color="#f3a167"/>
+    </linearGradient>
+    <filter id="atlasShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#10212b" flood-opacity=".12"/>
+    </filter>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#ed6a36"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#0f9388"/>
+    </marker>
+    <marker id="arrowInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#30454d"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="640" fill="#f7f2e8"/>
+  <rect width="1200" height="640" fill="url(#atlasGrid)"/>
+  <g fill="none" stroke="#d6cec0" opacity=".5">
+    <circle cx="1070" cy="40" r="180"/>
+    <circle cx="1070" cy="40" r="135"/>
+    <circle cx="95" cy="620" r="190"/>
+  </g>
+
+  <g font-family="'Segoe UI', Arial, sans-serif" fill="#10212b">
+    <text x="48" y="38" font-size="14" font-weight="800" letter-spacing="3">POWERTRAIN / TRACTION ATLAS</text>
+    <text x="48" y="55" font-size="9" letter-spacing="2" fill="#6a7773">KIA SYROS EV · X-LINE ER · SYSTEM VIEW / NOT TO SCALE</text>
+    <line x1="48" y1="66" x2="1152" y2="66" stroke="#10212b" stroke-width="1"/>
+  </g>
+
+  <!-- High-voltage source -->
+  <g transform="translate(58,156)" filter="url(#atlasShadow)">
+    <rect x="0" y="22" width="208" height="210" rx="17" fill="url(#batteryCase)" stroke="#10212b" stroke-width="1.3"/>
+    <path d="M0 43h208" fill="none" stroke="#10212b" stroke-width="1"/>
+    <circle cx="196" cy="32" r="7" fill="#ed6a36"/>
+    <circle cx="196" cy="32" r="13" fill="none" stroke="#ed6a36" stroke-width=".8" opacity=".45"/>
+    <text x="17" y="31" font-family="'Segoe UI', Arial, sans-serif" font-size="8" font-weight="800" letter-spacing="1.7" fill="#30454d">BATTERY PACK</text>
+    <g transform="translate(16,62)">
+      <g fill="url(#cellFill)" stroke="#0a5c58" stroke-width=".7">
+        <rect x="0" y="0" width="36" height="34" rx="4"/><rect x="44" y="0" width="36" height="34" rx="4"/><rect x="88" y="0" width="36" height="34" rx="4"/><rect x="132" y="0" width="36" height="34" rx="4"/>
+        <rect x="0" y="42" width="36" height="34" rx="4"/><rect x="44" y="42" width="36" height="34" rx="4"/><rect x="88" y="42" width="36" height="34" rx="4"/><rect x="132" y="42" width="36" height="34" rx="4"/>
+        <rect x="0" y="84" width="36" height="34" rx="4"/><rect x="44" y="84" width="36" height="34" rx="4"/><rect x="88" y="84" width="36" height="34" rx="4"/><rect x="132" y="84" width="36" height="34" rx="4"/>
+      </g>
+      <g fill="none" stroke="#b9eee3" stroke-width="1" opacity=".7">
+        <path d="M8 8v18M52 8v18M96 8v18M140 8v18"/>
+        <path d="M8 50v18M52 50v18M96 50v18M140 50v18"/>
+        <path d="M8 92v18M52 92v18M96 92v18M140 92v18"/>
+      </g>
+    </g>
+    <text x="17" y="194" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" fill="#10212b">109S2P · 398.6 V</text>
+    <text x="17" y="208" font-family="'Segoe UI', Arial, sans-serif" font-size="9" fill="#6a7773">129.2 Ah · pack equivalent</text>
+    <text x="17" y="222" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1.2" fill="#0f9388">01 / SOURCE</text>
+  </g>
+
+  <!-- DC bus and DC link -->
+  <path d="M266 188C292 188 306 188 322 188" fill="none" stroke="url(#hvLine)" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowOrange)"/>
+  <text x="279" y="176" font-family="'Segoe UI', Arial, sans-serif" font-size="8" font-weight="700" letter-spacing="1.2" fill="#c75227">HV DC</text>
+  <path d="M322 188C322 236 322 252 322 268" fill="none" stroke="#ed6a36" stroke-width="2.2"/>
+  <g transform="translate(292,272)" filter="url(#atlasShadow)">
+    <ellipse cx="28" cy="8" rx="28" ry="8" fill="#d8d0c3"/>
+    <rect x="0" y="8" width="56" height="64" rx="9" fill="#fffdf8" stroke="#30454d" stroke-width="1"/>
+    <ellipse cx="28" cy="72" rx="28" ry="8" fill="#e5ddcf" stroke="#30454d" stroke-width=".8"/>
+    <path d="M11 24h34M11 31h34" stroke="#0f9388" stroke-width="2"/>
+    <text x="28" y="49" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="9" font-weight="700" fill="#10212b">1,000 µF</text>
+    <text x="28" y="63" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="7" letter-spacing="1" fill="#6a7773">DC LINK</text>
+  </g>
+
+  <!-- Inverter -->
+  <g transform="translate(342,126)" filter="url(#atlasShadow)">
+    <rect x="0" y="0" width="194" height="196" rx="15" fill="url(#inverterFill)" stroke="#10212b" stroke-width="1.3"/>
+    <text x="16" y="22" font-family="'Segoe UI', Arial, sans-serif" font-size="8" font-weight="800" letter-spacing="1.5" fill="#30454d">IGBT BRIDGE</text>
+    <line x1="16" y1="31" x2="178" y2="31" stroke="#d8d0c3"/>
+    <g stroke="#ed6a36" stroke-width="1.8" fill="none" stroke-linecap="round">
+      <path d="M38 45v108M88 45v108M138 45v108"/>
+      <path d="M29 65h18M79 65h18M129 65h18M29 119h18M79 119h18M129 119h18"/>
+    </g>
+    <g fill="#10212b">
+      <rect x="31" y="56" width="14" height="18" rx="2"/><rect x="81" y="56" width="14" height="18" rx="2"/><rect x="131" y="56" width="14" height="18" rx="2"/>
+      <rect x="31" y="110" width="14" height="18" rx="2"/><rect x="81" y="110" width="14" height="18" rx="2"/><rect x="131" y="110" width="14" height="18" rx="2"/>
+    </g>
+    <g fill="#ed6a36">
+      <circle cx="38" cy="65" r="2.4"/><circle cx="88" cy="65" r="2.4"/><circle cx="138" cy="65" r="2.4"/>
+      <circle cx="38" cy="119" r="2.4"/><circle cx="88" cy="119" r="2.4"/><circle cx="138" cy="119" r="2.4"/>
+    </g>
+    <g font-family="'Segoe UI', Arial, sans-serif" font-size="7" fill="#6a7773" text-anchor="middle">
+      <text x="38" y="88">Q1</text><text x="38" y="142">Q2</text>
+      <text x="88" y="88">Q3</text><text x="88" y="142">Q4</text>
+      <text x="138" y="88">Q5</text><text x="138" y="142">Q6</text>
+    </g>
+    <path d="M38 153v13M88 153v13M138 153v13" stroke="#0f9388" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+    <text x="16" y="181" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1" fill="#6a7773">2-LEVEL · 10 kHz</text>
+    <text x="16" y="192" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1.2" fill="#0f9388">03 / SWITCHING</text>
+  </g>
+
+  <!-- Phase conductors -->
+  <g fill="none" stroke="#0f9388" stroke-width="2.8" stroke-linecap="round">
+    <path d="M380 292c0 24 22 34 42 34h88"/>
+    <path d="M430 292c0 18 12 24 24 24h56"/>
+    <path d="M480 292c0 12 -2 14 -2 14h30"/>
+  </g>
+  <g fill="#0f9388">
+    <circle cx="510" cy="326" r="3"/><circle cx="510" cy="316" r="3"/><circle cx="510" cy="306" r="3"/>
+  </g>
+  <text x="386" y="354" font-family="'Segoe UI', Arial, sans-serif" font-size="8" font-weight="700" letter-spacing="1.2" fill="#0b6f69">3-PHASE AC</text>
+
+  <!-- Control annotation -->
+  <path d="M405 124C450 86 560 82 624 124" fill="none" stroke="#0f9388" stroke-width="1.8" stroke-dasharray="5 7" opacity=".8"/>
+  <text x="466" y="94" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1.2" fill="#0b6f69">FOC / PWM</text>
+
+  <!-- PMSM -->
+  <g transform="translate(652,252)" filter="url(#atlasShadow)">
+    <circle r="113" fill="#fffdf8" stroke="#d8d0c3" stroke-width="1"/>
+    <circle r="99" fill="#f7f2e8" stroke="#10212b" stroke-width="1.1"/>
+    <g fill="#0f9388" stroke="#0b6f69" stroke-width=".65">
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(0)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(30)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(60)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(90)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(120)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(150)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(180)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(210)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(240)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(270)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(300)"/>
+      <rect x="-7" y="-100" width="14" height="23" rx="3" transform="rotate(330)"/>
+    </g>
+    <circle r="70" fill="none" stroke="#ed6a36" stroke-width="5" stroke-dasharray="15 11"/>
+    <circle r="57" fill="url(#motorRotor)"/>
+    <g fill="#20b7a8" opacity=".9">
+      <path d="M-43-17a47 47 0 0 1 30-26l7 19a27 27 0 0 0-17 15z"/>
+      <path d="M43 17a47 47 0 0 1-30 26l-7-19a27 27 0 0 0 17-15z"/>
+    </g>
+    <circle r="33" fill="#e8e0d3"/>
+    <circle r="10" fill="#ed6a36"/>
+    <path d="M-8 80a84 84 0 0 0 16 0" fill="none" stroke="#30454d" stroke-width="2" marker-end="url(#arrowInk)"/>
+    <text y="-122" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="8" font-weight="800" letter-spacing="1.5" fill="#30454d">PMSM</text>
+    <text y="137" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="700" fill="#10212b">p = 4 · 126 kW · 255 N·m</text>
+    <text y="151" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1.2" fill="#0f9388">04 / MOTION</text>
+  </g>
+
+  <!-- Shaft -->
+  <path d="M765 300h47" stroke="#30454d" stroke-width="4" marker-end="url(#arrowInk)"/>
+  <text x="744" y="282" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1" fill="#6a7773">SHAFT</text>
+
+  <!-- Gear pair -->
+  <g transform="translate(852,338)" filter="url(#atlasShadow)">
+    <circle r="61" fill="#e7dfd2" stroke="#10212b" stroke-width="1.1"/>
+    <g fill="#10212b">
+      <rect x="-5" y="-75" width="10" height="17" rx="2"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(30)"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(60)"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(90)"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(120)"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(150)"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(180)"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(210)"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(240)"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(270)"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(300)"/><rect x="-5" y="-75" width="10" height="17" rx="2" transform="rotate(330)"/>
+    </g>
+    <circle r="42" fill="#f7f2e8" stroke="#30454d" stroke-width="1"/>
+    <circle r="10" fill="#ed6a36"/>
+    <g transform="translate(70,20)">
+      <circle r="36" fill="#e7dfd2" stroke="#10212b" stroke-width="1"/>
+      <g fill="#10212b">
+        <rect x="-4" y="-47" width="8" height="12" rx="2"/><rect x="-4" y="-47" width="8" height="12" rx="2" transform="rotate(45)"/><rect x="-4" y="-47" width="8" height="12" rx="2" transform="rotate(90)"/><rect x="-4" y="-47" width="8" height="12" rx="2" transform="rotate(135)"/><rect x="-4" y="-47" width="8" height="12" rx="2" transform="rotate(180)"/><rect x="-4" y="-47" width="8" height="12" rx="2" transform="rotate(225)"/><rect x="-4" y="-47" width="8" height="12" rx="2" transform="rotate(270)"/><rect x="-4" y="-47" width="8" height="12" rx="2" transform="rotate(315)"/>
+      </g>
+      <circle r="6" fill="#ed6a36"/>
+    </g>
+    <text x="30" y="100" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="700" fill="#10212b">10:1</text>
+    <text x="30" y="114" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1.2" fill="#0f9388">05 / REDUCTION</text>
+  </g>
+
+  <path d="M958 358h40" stroke="#30454d" stroke-width="4" marker-end="url(#arrowInk)"/>
+
+  <!-- Wheel and road -->
+  <g transform="translate(1060,366)" filter="url(#atlasShadow)">
+    <circle r="73" fill="#10212b"/>
+    <circle r="58" fill="#e7dfd2" stroke="#10212b" stroke-width="1"/>
+    <g stroke="#30454d" stroke-width="2" opacity=".70">
+      <path d="M0-48V48M-48 0H48M-34-34L34 34M34-34L-34 34"/>
+    </g>
+    <circle r="17" fill="#ed6a36"/>
+    <circle r="7" fill="#f7f2e8"/>
+    <path d="M-90 78h180" stroke="#10212b" stroke-width="3"/>
+    <path d="M-74 88h148" stroke="#b8afa2" stroke-width="1.5" stroke-dasharray="8 8"/>
+    <text y="112" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1.2" fill="#0f9388">06 / ROAD</text>
+  </g>
+
+  <!-- Mechanical annotation -->
+  <path d="M790 490h230" fill="none" stroke="#30454d" stroke-width="1" stroke-dasharray="2 7" opacity=".6"/>
+  <text x="790" y="504" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1.4" fill="#6a7773">MECHANICAL PATH · 10:1 · r = 0.33415 m</text>
+
+  <!-- Electrical annotation -->
+  <path d="M58 390h440" fill="none" stroke="#ed6a36" stroke-width="1" stroke-dasharray="2 7" opacity=".55"/>
+  <text x="58" y="406" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1.4" fill="#b85a31">ELECTRICAL PATH · 398.6 V NOMINAL · 10 kHz SWITCHING</text>
+
+  <!-- Legend -->
+  <g transform="translate(48,566)" font-family="'Segoe UI', Arial, sans-serif" font-size="9" fill="#30454d">
+    <line x1="0" y1="0" x2="28" y2="0" stroke="#ed6a36" stroke-width="4"/><text x="37" y="3">HV DC</text>
+    <line x1="105" y1="0" x2="133" y2="0" stroke="#0f9388" stroke-width="4"/><text x="142" y="3">3-phase AC</text>
+    <line x1="245" y1="0" x2="273" y2="0" stroke="#30454d" stroke-width="4"/><text x="282" y="3">mechanical</text>
+    <line x1="390" y1="0" x2="418" y2="0" stroke="#0f9388" stroke-width="1.8" stroke-dasharray="4 5"/><text x="427" y="3">FOC / PWM</text>
+    <text x="1104" y="3" text-anchor="end" font-family="'Segoe UI', Arial, sans-serif" font-size="8" letter-spacing="1.2" fill="#6a7773">ILLUSTRATIVE / NOT TO SCALE</text>
+  </g>
+</svg>

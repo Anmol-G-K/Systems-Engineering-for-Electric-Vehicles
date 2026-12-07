@@ -5,9 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071d2b">
   <meta name="description" content="Kia Syros EV X-Line ER digital twin — a Simscape-native traction-chain model, its measured 0–24 s run, and instructions for a live Simulink test.">
+  <meta name="author" content="Anmol G K · 23EEE361 Systems Engineering for EVs">
+  <link rel="canonical" href="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/">
   <meta property="og:title" content="Kia Syros EV — Digital Twin Lab">
   <meta property="og:description" content="Battery, IGBT inverter, FOC PMSM, gear and road load in one Simscape-native model.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/">
+  <meta property="og:image" content="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/assets/traction-chain.png">
+  <meta property="og:image:alt" content="Illustrated Kia Syros EV traction-chain atlas: battery, inverter, PMSM, gear and road wheel.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kia Syros EV — Digital Twin Lab">
+  <meta name="twitter:description" content="A Simscape-native traction-chain model and its measured 0–24 s run.">
+  <meta name="twitter:image" content="https://anmol-g-k.github.io/Systems-Engineering-for-Electric-Vehicles/assets/traction-chain.png">
   <title>Kia Syros EV — Digital Twin Lab</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>document.documentElement.classList.add("js");</script>
@@ -124,28 +133,32 @@
       <div class="section-head reveal">
         <p class="section-kicker">01 / THE SYSTEM</p>
         <div class="section-heading">
-          <h2>A whole traction chain,<br><em>not a spreadsheet.</em></h2>
+          <h2>A whole traction chain,<br><em>drawn as a system.</em></h2>
           <p>The model keeps the physical relationships visible. Electrical power crosses the pack, DC link and inverter; the PMSM turns it into shaft torque; the gear and road turn that torque into motion. The control loop closes through FOC and the MIDC speed reference.</p>
         </div>
       </div>
 
       <div class="system-board reveal">
-        <div class="flow" role="img" aria-label="Power flows from the 109S2P battery through the DC link and IGBT inverter to the PMSM, gearbox and road load.">
-          <div class="flow-node flow-source"><span class="node-index">01</span><span class="node-kicker">SOURCE</span><strong>109S2P pack</strong><small>398.6 V nominal · 129.2 Ah</small></div>
-          <div class="flow-arrow" aria-hidden="true"><span></span></div>
-          <div class="flow-node"><span class="node-index">02</span><span class="node-kicker">CONDITION</span><strong>DC link</strong><small>1,000 µF · current sensor</small></div>
-          <div class="flow-arrow" aria-hidden="true"><span></span></div>
-          <div class="flow-node flow-hot"><span class="node-index">03</span><span class="node-kicker">SWITCH</span><strong>IGBT inverter</strong><small>2-level · 10 kHz · FOC gates</small></div>
-          <div class="flow-arrow" aria-hidden="true"><span></span></div>
-          <div class="flow-node"><span class="node-index">04</span><span class="node-kicker">MOTION</span><strong>PMSM</strong><small>p = 4 · 126 kW · 255 N·m</small></div>
-          <div class="flow-arrow" aria-hidden="true"><span></span></div>
-          <div class="flow-node"><span class="node-index">05</span><span class="node-kicker">REDUCE</span><strong>Gear 10:1</strong><small>opposite direction</small></div>
-          <div class="flow-arrow" aria-hidden="true"><span></span></div>
-          <div class="flow-node flow-road"><span class="node-index">06</span><span class="node-kicker">LOAD</span><strong>Road</strong><small>mass · aero · rolling</small></div>
-        </div>
+        <figure class="diagram-figure">
+          <button class="diagram-button" data-lightbox="assets/traction-chain.svg" data-caption="Kia Syros EV — drawn traction-chain atlas: battery pack, DC link, IGBT bridge, PMSM, 10:1 gear and road wheel. Illustrative, not to scale.">
+            <span class="diagram-frame">
+              <img src="assets/traction-chain.svg" alt="Illustrated traction-chain atlas: 109S2P battery pack feeding a DC-link capacitor and two-level IGBT bridge, driving a four-pole PMSM through a 10:1 gear to the road wheel. High-voltage DC, three-phase AC, mechanical and FOC paths are shown.">
+            </span>
+          </button>
+          <figcaption class="diagram-caption">
+            <span>01 / THE POWERTRAIN ATLAS</span>
+            <span>Drawn system view · click to enlarge</span>
+          </figcaption>
+          <div class="diagram-legend" aria-label="Diagram path legend">
+            <span><i class="key-line key-hv"></i>HV DC</span>
+            <span><i class="key-line key-ac"></i>3-phase AC</span>
+            <span><i class="key-line key-mech"></i>Mechanical</span>
+            <span><i class="key-line key-control"></i>FOC / PWM</span>
+          </div>
+        </figure>
         <aside class="system-note">
           <span class="note-mark">↳</span>
-          <p><strong>Built with native Simscape blocks.</strong> The vehicle is not a lookup-table abstraction: mass, aero drag, rolling resistance and wheel radius act on the shaft through the gear. The FOC controller closes the loop against measured three-phase current and rotor angle.</p>
+          <p><strong>Built with native Simscape blocks, drawn as a system.</strong> The pack feeds a switched IGBT bridge; the PMSM turns electrical torque into shaft motion; the gear and road close the mechanical loop. The illustration separates electrical, three-phase AC and mechanical paths instead of flattening them into identical boxes.</p>
           <a class="text-link" href="#method">See the modelling decisions <span aria-hidden="true">→</span></a>
         </aside>
       </div>
@@ -319,7 +332,7 @@
               <span class="step-num">01</span>
               <div><h3>Open a free-tier Codespace</h3><p>Use the launch button. Choose the <strong>2-core</strong> machine and do not enable prebuilds. The devcontainer is deliberately minimal.</p>
                 <a class="button button-primary" href="https://codespaces.new/Anmol-G-K/Systems-Engineering-for-Electric-Vehicles?quickstart=1" target="_blank" rel="noopener">Launch Codespace <span aria-hidden="true">↗</span></a>
-                <p class="code-note">The Pages site is public. Launching a Codespace requires access to this private repository.</p>
+                <p class="code-note">The Pages site and repository are public. A live Simulink run still needs a licensed MATLAB installation on the Codespace.</p>
               </div>
             </li>
             <li>
@@ -354,15 +367,16 @@
               <li><span>Included compute</span><strong>120 core-hours / month</strong></li>
               <li><span>Included storage</span><strong>15 GB-month / month</strong></li>
               <li><span>Idle timeout</span><strong>30 minutes</strong></li>
-              <li><span>Retention</span><strong>0–30 days</strong></li>
+              <li><span>Retention</span><strong>30 days</strong></li>
               <li><span>Prebuilds</span><strong>Off</strong></li>
             </ul>
             <p class="aside-note">Keep no payment method on file. If the quota runs out, Codespaces blocks usage instead of billing; export work before that point.</p>
           </div>
 
-          <div class="aside-card aside-card-warning reveal">
-            <span class="warning-mark">45</span>
-            <div><p class="panel-kicker">EXPIRY SETTING</p><h3>45 days is not possible.</h3><p>GitHub’s hard maximum retention period is <strong>30 days</strong>, and the platform limits are 0–30 days. There is no repository setting that raises it. For a strict free-tier storage position, use <strong>0–1 day</strong> and delete the Codespace after the test.</p></div>
+          <div class="aside-card reveal">
+            <p class="panel-kicker">LIFECYCLE</p>
+            <h3>30-day retention.</h3>
+            <p>Stopped Codespaces are automatically deleted after <strong>30 days</strong>. Delete the Codespace after the live test to preserve the 15 GB-month free storage allowance.</p>
           </div>
 
           <div class="aside-card aside-card-soft reveal">
