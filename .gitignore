@@ -30,7 +30,7 @@ build/
 *.o
 *.exe
 
-# Generated live Codespaces results
+# Generated local live-test results
 live-results/
 
 # Generated data, figures and reports
